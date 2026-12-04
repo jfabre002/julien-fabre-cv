@@ -589,9 +589,9 @@ function frame(now){
    ctx.beginPath();const arr=buckets[b];let any=false;
    for(let i=0;i<arr.length;i+=5){
     const al=arr[i+4];const l=al<.28?0:al<.5?1:2;if(l!==lv)continue;
-    ctx.moveTo(arr[i],arr[i+1]);ctx.lineTo(arr[i+2]+(arr[i+2]-arr[i])*.8,arr[i+3]+(arr[i+3]-arr[i+1])*.8);any=true;
+    ctx.moveTo(arr[i],arr[i+1]);ctx.lineTo(arr[i]+.1,arr[i+1]);any=true;
    }
-   if(any){ctx.strokeStyle=TINTS[b]+(.16+lv*.2)+")";ctx.lineWidth=.8+lv*.35;ctx.stroke();}
+   if(any){ctx.strokeStyle=TINTS[b]+(.25+lv*.25)+")";ctx.lineWidth=1.1+lv*.7;ctx.stroke();}
   }
  }
  /* projections des nœuds */
