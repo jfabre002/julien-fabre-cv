@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -477,7 +477,7 @@ const bg=$("#bg"),shade=$("#shade"),hud=$("#hud"),toast=$("#toast");
 const OBJS=[];
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en";
+let lang="en";
 let W=innerWidth,H=innerHeight,S=420,worldW=2000,minX=0,maxX=1000;
 let x=0,target=null,pendingOpen=null,facing=1,camX=0,openIdx=-1,nearIdx=-1,sampleFn=null,introEl=null;
 const keys={l:false,r:false};
