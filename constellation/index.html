@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Julien Fabre — Constellation</title>
+<style>
+:root{--bg:#04050b;--ink:#e8ecff;--dim:#8b93b8;--line:rgba(160,180,255,.22);--gold:#ffd27a;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 50% 45%,#0d1130 0%,#070a1c 45%,#03040a 100%)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv.drag{cursor:grabbing}#cv.hot{cursor:pointer}
+.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.hud{position:fixed;z-index:5;font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.hud b{color:var(--ink);font-weight:600}
+.tl{top:max(16px,env(safe-area-inset-top));left:18px}
+.tl h1{margin:4px 0 0;font-family:var(--sans);font-size:clamp(1.15rem,2.6vw,1.7rem);letter-spacing:.01em;text-transform:none;color:var(--ink);font-weight:600}
+.tl .sub{color:var(--gold)}
+.tr{top:max(14px,env(safe-area-inset-top));right:18px;transition:right .45s cubic-bezier(.2,.8,.2,1);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{font:inherit;color:var(--ink);background:rgba(10,14,36,.65);border:1px solid var(--line);padding:8px 12px;border-radius:2px;cursor:pointer;backdrop-filter:blur(6px);letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);font-size:.66rem}
+.btn:hover,.btn:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.bl{bottom:max(16px,env(safe-area-inset-bottom));left:18px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.chip{display:flex;align-items:center;gap:8px;cursor:pointer;background:none;border:0;color:var(--dim);font:inherit;padding:3px 0;text-transform:uppercase;letter-spacing:.12em}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);display:inline-block}
+.chip[aria-pressed=false]{opacity:.35}.chip:hover{color:var(--ink)}
+.br{bottom:max(16px,env(safe-area-inset-bottom));right:18px;text-align:right;line-height:1.7}
+.hint{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--dim);text-align:center;pointer-events:none;width:min(520px,60vw);transition:opacity .6s}
+.corner{position:fixed;width:22px;height:22px;border:1px solid var(--line);pointer-events:none;z-index:4}
+.c1{top:8px;left:8px;border-right:0;border-bottom:0}.c2{top:8px;right:8px;border-left:0;border-bottom:0}.c3{bottom:8px;left:8px;border-right:0;border-top:0}.c4{bottom:8px;right:8px;border-left:0;border-top:0}
+#panel{position:fixed;z-index:8;top:0;right:0;height:100%;width:min(440px,92vw);background:linear-gradient(180deg,rgba(9,12,32,.92),rgba(5,7,18,.96));border-left:1px solid var(--line);backdrop-filter:blur(14px);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:28px 26px 40px;overscroll-behavior:contain}
+#panel.open{transform:none}
+#panel .x{position:absolute;top:12px;right:12px}
+#panel .cat{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c,var(--gold));display:flex;align-items:center;gap:8px}
+#panel .cat i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+#panel h2{margin:10px 0 4px;font-size:1.7rem;line-height:1.15;font-weight:600}
+#panel .meta{color:var(--dim);font-size:.9rem;margin:0 0 4px}
+#panel .tech{font-family:var(--mono);font-size:.7rem;color:var(--dim);letter-spacing:.06em;margin:10px 0 0}
+#panel p{line-height:1.6;color:#cfd5f2;font-size:.98rem}
+#panel ul{padding:0;margin:16px 0;list-style:none}
+#panel li{position:relative;padding:0 0 0 18px;margin:0 0 12px;line-height:1.55;color:#cfd5f2;font-size:.96rem}
+#panel li:before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1px;background:var(--c,var(--gold));box-shadow:0 0 6px var(--c,var(--gold))}
+#panel h3{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:24px 0 10px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ln{font:inherit;font-size:.82rem;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:6px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.ln i{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block}
+.ln:hover,.ln:focus-visible{border-color:var(--c);outline:none}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.fig{border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.03)}
+.fig b{display:block;font-size:1.5rem;color:var(--gold);font-weight:600}
+.fig span{font-size:.78rem;color:var(--dim);line-height:1.4;display:block;margin-top:2px}
+a.lk{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(255,210,122,.4)}
+a.lk:hover{border-color:var(--gold)}
+.mail{font-family:var(--mono);font-size:.95rem;color:var(--ink);word-break:break-all}
+body.sel .tr{right:calc(min(440px,92vw) + 18px)}
+#boot{position:fixed;inset:0;z-index:20;background:#03040a;display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:#9fb0ff;font-size:.82rem;letter-spacing:.08em;transition:opacity .9s;cursor:pointer}
+#boot.off{opacity:0;pointer-events:none}
+#boot pre{margin:0;line-height:1.9;white-space:pre-wrap}
+#boot .cur{display:inline-block;width:8px;height:14px;background:#9fb0ff;vertical-align:-2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:720px){
+ #panel{top:auto;bottom:0;width:100%;height:56%;border-left:0;border-top:1px solid var(--line);transform:translateY(105%);padding:22px 18px 40px}
+ #panel.open{transform:none}
+ .hint{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 100px);width:86vw}
+ .br{display:none}
+ .bl{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 0px)}
+ body.sel .bl,body.sel .hint{display:none}
+ .tr{top:calc(max(14px,env(safe-area-inset-top)) + 54px);left:18px;right:auto;justify-content:flex-start}
+ body.sel .tr{right:auto}
+ .tr .btn{padding:7px 9px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Constellation interactive du parcours de Julien Fabre"></canvas>
+<div class="scan"></div><div class="vig"></div>
+<i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+
+<div class="hud tl"><span class="sub" id="eyebrow"></span><h1>Julien Fabre</h1></div>
+<div class="hud tr">
+  <button class="btn" id="tour" type="button" aria-pressed="false"></button>
+  <button class="btn" id="reset" type="button"></button>
+  <button class="btn" id="lang" type="button"></button>
+</div>
+<div class="hud bl" id="legend"></div>
+<div class="hud br" id="readout"></div>
+<div class="hint" id="hint"></div>
+<aside id="panel" aria-live="polite"></aside>
+<nav class="sr" id="idx" aria-label="Index"></nav>
+<div id="boot"><pre id="bootTxt"></pre></div>
+
+<script>
+/* ============ CONTENU : modifier ici pour ajouter un projet, une section ou une langue ============ */
+const EMAIL="fabre.julien33@gmail.com";
+const LINKEDIN="https://www.linkedin.com/in/julien-fabre-emlyon/";
+
+const DATA={
+fr:{
+ ui:{
+  eyebrow:"Chief of Staff · Paris",
+  tagline:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA.",
+  hint:"Bouge la souris pour peindre. Fais défiler : le tableau se remplit.",
+  hintTouch:"Touche l'écran et fais défiler : le tableau se remplit.",
+  cta1:"Voir les œuvres", tech:"Technique",
+  secEdu:"Formation", secOther:"Hors cadre", secGuide:"L'audioguide",
+  guideSub:"Posez une question sur le parcours de Julien. Un guide IA répond à partir de son CV.",
+  label:"Votre question", placeholder:"Qu'a construit Julien chez Presage ?", ask:"Demander",
+  chips:["Qu'a-t-il construit chez Presage ?","Quel est son profil en finance ?","Quels outils IA maîtrise-t-il ?"],
+  thinking:"Le guide réfléchit…", denied:"Le guide n'a pas pu répondre : l'autorisation a été refusée.",
+  slow:"Trop de questions d'un coup. Réessayez dans un instant.", fail:"Le guide n'est pas disponible pour le moment.",
+  secContact:"Contact", contactText:"Pour échanger sur un rôle de Chief of Staff ou de Founder's Associate :",
+  footer:"Peint en direct dans le navigateur. Conçu avec Claude.",
+  guidePrompt:"Tu es l'audioguide d'une exposition dont l'unique œuvre est le parcours professionnel de Julien Fabre. Réponds à la question du visiteur en 2 à 4 phrases, avec un ton chaleureux et précis, à la troisième personne, dans la langue de la question. Utilise uniquement les faits ci-dessous. Si l'information n'y figure pas, dis-le et invite à écrire à Julien. N'invente aucun chiffre."
+ },
+ figures:[
+  {n:"80 %",c:"de l'objectif de la levée Seed sécurisé, roadshow du CEO"},
+  {n:"80+",c:"fonds VC dans le pipeline géré pour la levée"},
+  {n:"~1 h",c:"gagnée par personne et par jour grâce à la veille automatisée"},
+  {n:"×3",c:"de volume de posts avec l'agent IA, en 2 à 3 fois moins de temps"}
+ ],
+ works:[
+  {id:"presage",name:"Presage",place:"Paris",when:"juillet 2026, 6 mois",role:"Stage de Chief of Staff",tech:"Claude, Slite, Linear, Slack",
+   points:[
+    "Mémo Seed rédigé de bout en bout, et pipeline de 80+ VC piloté pour le roadshow du CEO : 80 % de l'objectif du tour sécurisé.",
+    "Pitch devant 3 fonds européens à un LP Summit à Bruxelles, seul non-fondateur parmi 11 intervenants. Un contact d'une société en portefeuille est revenu pour un conseil d'ingénierie.",
+    "Socle opérationnel créé de zéro : base de SOPs vivantes, outils, workflows IA avec Claude, dont un briefing de veille concurrentielle automatique deux fois par semaine (~1 h gagnée par personne et par jour).",
+    "Agent IA planifié qui rédige des commentaires de marché dans la voix du CEO, sous règles versionnées et relecture humaine : volume de posts multiplié par 3, en 2 à 3 fois moins de temps.",
+    "Dîner privé d'environ 50 invités (budget 10 k€) avec des VC et des dirigeants d'Apple, Nvidia, OpenAI et Mistral. Deux signatures de design partners accélérées : Sopra Steria et Scaleway."
+   ]},
+  {id:"walead",name:"Walead",place:"À distance",when:"depuis octobre 2025",role:"Recruteur tech, freelance à temps partiel. Offre de poste à temps plein reçue.",tech:"Activepieces, Gemini, Slack",
+   points:[
+    "15+ entretiens par semaine pour des postes tech et sales : compétences techniques, anglais, motivation.",
+    "Recommandations de recrutement structurées pour 20+ postes seniors, jusqu'à 160 k€ de rémunération.",
+    "Automatisation Activepieces : Gemini transcrit chaque entretien en résumé Slack standardisé pour le manager, environ 15 minutes d'administratif économisées par entretien."
+   ]},
+  {id:"wad",name:"WAD Capital",place:"Bruxelles",when:"mars 2025, 6 mois",role:"Stage en private equity. Offre de poste à temps plein reçue.",tech:"Modèles LBO, études sectorielles",
+   points:[
+    "Études de marché sur 40+ secteurs et sociétés : taille, TCAC, marges d'EBITDA, multiples de valorisation.",
+    "10+ modèles LBO pour des PME de 1 à 5 M€ d'EBITDA, au service de la stratégie d'acquisition.",
+    "Analyse de productivité d'une société de sécurité et propositions d'incitations pour réduire l'absentéisme.",
+    "20+ entretiens CEO-in-Residence, avec des questions structurées pour évaluer leadership et adéquation stratégique."
+   ]},
+  {id:"tikehau",name:"Tikehau Capital",place:"Paris",when:"juillet 2024, 6 mois",role:"Stage en fonds de private equity",tech:"IRR, TVPI, NAV, waterfall",
+   points:[
+    "Rapports trimestriels aux investisseurs sur 20 sociétés du fonds de décarbonation de 4,5 Md€ d'encours.",
+    "Suivi des flux de trésorerie et analyse de performance (IRR, TVPI, NAV) sur des fonds de 100 M€ à 1 Md€.",
+    "Modèles d'appels de fonds et de distributions sur 14 fonds, avec cascade de distribution (waterfall).",
+    "Contribution au mémo d'investissement d'une opération de 30 M€ dans les énergies renouvelables."
+   ]}
+ ],
+ edu:[
+  {name:"emlyon business school",when:"2023–2026",line:"MSc in Management, Grande École. Parcours stratégie très sélectif, gestion stratégique, finance d'entreprise. GPA 4,00/4,00."},
+  {name:"Université de Bordeaux",when:"2018–2022",line:"Licence de mathématiques appliquées et informatique, et licence de psychologie : probabilités, statistiques, neurosciences. GPA 3,60/4,00."}
+ ],
+ other:[
+  {k:"Sport",v:"Tennis (12 ans, classé 15/1). Raid de 160 km en 4 jours sur le GR20."},
+  {k:"Scène",v:"Danse contemporaine (3e équipe aux championnats de France). Clarinette (10 ans)."},
+  {k:"Engagements",v:"Capital Initiation (association étudiante de private equity, 150+ membres), emlyon Oratory and Journalism, emlyon Solidarity, candidat SEO London."},
+  {k:"Apprendre",v:"Certification en économie comportementale (Université de Prague)."},
+  {k:"Langues",v:"Français (natif), anglais (C2, TOEFL 105/120), espagnol (B2), arabe (débutant)."},
+  {k:"Outils",v:"Claude, Gemini, Activepieces, Slite, Linear, Slack, Google Workspace, Microsoft Office."}
+ ]
+},
+en:{
+ ui:{
+  eyebrow:"Chief of Staff · Paris",
+  tagline:"I build what moves a startup forward: the raise, operations, AI agents.",
+  hint:"Move the mouse to paint. Scroll to fill the canvas.",
+  hintTouch:"Touch the screen and scroll to fill the canvas.",
+  cta1:"See the work", tech:"Medium",
+  secEdu:"Education", secOther:"Beyond work", secGuide:"Audio guide",
+  guideSub:"Ask about Julien's background. An AI guide answers from his CV.",
+  label:"Your question", placeholder:"What did Julien build at Presage?", ask:"Ask",
+  chips:["What did he build at Presage?","What is his finance background?","Which AI tools does he use?"],
+  thinking:"The guide is thinking…", denied:"The guide could not answer: permission was declined.",
+  slow:"Too many questions at once. Try again in a moment.", fail:"The guide is not available right now.",
+  secContact:"Contact", contactText:"To talk about a Chief of Staff or Founder's Associate role:",
+  footer:"Painted live in the browser. Made with Claude.",
+  guidePrompt:"You are the audio guide of an exhibition whose only work is the career of Julien Fabre. Answer the visitor's question in 2 to 4 sentences, warm and precise, in the third person, in the language of the question. Use only the facts below. If the information is not there, say so and invite the visitor to write to Julien. Do not invent any figure."
+ },
+ figures:[
+  {n:"80%",c:"of the Seed round target secured, on the CEO's roadshow"},
+  {n:"80+",c:"VC funds in the pipeline run for the raise"},
+  {n:"~1 h",c:"saved per person per day by the automated intelligence briefing"},
+  {n:"×3",c:"post volume with the AI agent, in 2 to 3 times less time"}
+ ],
+ works:[
+  {id:"presage",name:"Presage",place:"Paris",when:"July 2026, 6 months",role:"Chief of Staff intern",tech:"Claude, Slite, Linear, Slack",
+   points:[
+    "Wrote the Seed memo end to end and ran an 80+ VC pipeline for the CEO's roadshow, helping secure 80% of the round's target.",
+    "Pitched to 3 European funds at an LP Summit in Brussels, the only non-founder among 11 presenters. A portfolio company reached out afterwards for engineering advice.",
+    "Built the operating backbone from scratch: a knowledge base of living SOPs, tooling and AI workflows with Claude, including an automated twice-weekly competitive-intelligence briefing (~1 h saved per person per day).",
+    "Designed a scheduled AI agent that drafts market commentary in the CEO's voice under a versioned rulebook with human review: 3x the posting volume in 2 to 3 times less time.",
+    "Curated an invite-only dinner of about 50 guests (€10k budget) with VC partners and executives from Apple, Nvidia, OpenAI and Mistral. Helped accelerate two design-partner signings: Sopra Steria and Scaleway."
+   ]},
+  {id:"walead",name:"Walead",place:"Remote",when:"since October 2025",role:"Tech recruiter, part-time freelance. Full-time offer received.",tech:"Activepieces, Gemini, Slack",
+   points:[
+    "15+ interviews a week for tech and sales roles, assessing technical skill, English and motivation.",
+    "Structured hiring recommendations for 20+ senior roles, with compensation up to €160k.",
+    "Built an Activepieces automation: Gemini turns each interview into a templated Slack summary for the manager, saving about 15 minutes of admin per interview."
+   ]},
+  {id:"wad",name:"WAD Capital",place:"Brussels",when:"March 2025, 6 months",role:"Private equity intern. Full-time offer received.",tech:"LBO models, sector research",
+   points:[
+    "Market research on 40+ industries and companies: size, CAGR, EBITDA margins, valuation multiples.",
+    "10+ LBO models for SMEs with €1M to €5M of EBITDA, supporting acquisition strategy.",
+    "Workforce productivity analysis for a security company, with incentive proposals to reduce absenteeism.",
+    "20+ CEO-in-Residence interviews, with structured questions to assess leadership and strategic fit."
+   ]},
+  {id:"tikehau",name:"Tikehau Capital",place:"Paris",when:"July 2024, 6 months",role:"Private equity fund intern",tech:"IRR, TVPI, NAV, waterfall",
+   points:[
+    "Quarterly investor reports on 20 portfolio companies of the €4.5Bn AuM decarbonization fund.",
+    "Cash monitoring and performance analysis (IRR, TVPI, NAV) across funds from €100M to €1Bn.",
+    "Capital call and distribution models for 14 funds, using waterfall distribution methods.",
+    "Contributed to the investment memo for a €30M renewable energy deal."
+   ]}
+ ],
+ edu:[
+  {name:"emlyon business school",when:"2023–2026",line:"MSc in Management, Grande École. Highly selective Strategy career track, strategic management, corporate finance. GPA 4.00/4.00."},
+  {name:"Université de Bordeaux",when:"2018–2022",line:"BSc in Applied Mathematics and Computer Science, and BSc in Psychology: probability, statistics, neuroscience. GPA 3.60/4.00."}
+ ],
+ other:[
+  {k:"Sport",v:"Tennis (12 years, ranked 15/1). 160 km raid in 4 days on the GR20."},
+  {k:"Stage",v:"Contemporary dance (3rd team at the French championships). Clarinet (10 years)."},
+  {k:"Involvement",v:"Capital Initiation (student private equity association, 150+ members), emlyon Oratory and Journalism, emlyon Solidarity, SEO London candidate."},
+  {k:"Learning",v:"Behavioral Economics certification (University of Prague)."},
+  {k:"Languages",v:"French (native), English (C2, TOEFL 105/120), Spanish (B2), Arabic (beginner)."},
+  {k:"Tools",v:"Claude, Gemini, Activepieces, Slite, Linear, Slack, Google Workspace, Microsoft Office."}
+ ]
+}};
+
+/* Palettes : une par section. style = band (Soulages), dab (impressionniste), drip (Pollock), mix */
+const PAL={
+ hero:{style:"band",colors:["#050507","#0b0b10","#17171f","#262833","#3b3e4d","#5c6074"],mouse:["#f3efe6","#c08a2e","#d9482b","#8fb0d9"],accent:"#222"},
+ presage:{style:"dab",colors:["#e8a0a0","#f2b88a","#d9583b","#f6e3c8","#6f8fb8","#c4506a"],accent:"#c9452a"},
+ walead:{style:"dab",colors:["#9fc5c1","#c9a0c7","#f0c987","#e7a6b5","#7e9cc0","#f4efe0"],accent:"#85559a"},
+ wad:{style:"dab",colors:["#6b9ac4","#8fbfa3","#3e6b8f","#d8e2a8","#b9d3e0","#2f4f6f"],accent:"#3e6b8f"},
+ tikehau:{style:"drip",colors:["#101010","#f3efe6","#c08a2e","#b5361f","#7a6a55","#2c4a6e"],accent:"#b5361f"},
+ formation:{style:"band",colors:["#050507","#1a1a22","#2d2f3b","#4b4f61","#7c8196"],accent:"#2d2f3b"},
+ hors:{style:"mix",colors:["#c08a2e"],accent:"#c08a2e"},
+ guide:{style:"drip",colors:["#101010","#c08a2e","#d9482b","#4d6fa5"],accent:"#4d6fa5"}
+};
+
+
+
+/* ============ CONSTELLATION : définition des nœuds ============ */
+/* Pour ajouter un nœud : une ligne dans NODES (id, cat, couleur, liens). Les textes FR/EN sont dans TXT. */
+const COL={core:"#ffd27a",presage:"#ff6a4d",walead:"#4dd6ff",wad:"#8d8cff",tikehau:"#3ee6a8",skill:"#c3d2ff",edu:"#f0a8ff",life:"#ffb36b",contact:"#ffffff"};
+const NODES=[
+ {id:"core",cat:"core",col:COL.core,r:15,links:["presage","walead","wad","tikehau","emlyon","bordeaux","sport","scene","asso","contact","s_lang"]},
+ {id:"presage",cat:"exp",col:COL.presage,r:12,w:0,links:["s_raise","s_pitch","s_ai","s_auto","s_ops","s_events"]},
+ {id:"walead",cat:"exp",col:COL.walead,r:11,w:1,links:["s_recruit","s_ai","s_auto"]},
+ {id:"wad",cat:"exp",col:COL.wad,r:11,w:2,links:["s_lbo","s_research","s_pe"]},
+ {id:"tikehau",cat:"exp",col:COL.tikehau,r:11,w:3,links:["s_report","s_fund","s_pe"]},
+ {id:"emlyon",cat:"edu",col:COL.edu,r:9,e:0,links:["s_quant","s_lbo","s_pe"]},
+ {id:"bordeaux",cat:"edu",col:COL.edu,r:9,e:1,links:["s_quant","s_psy"]},
+ {id:"sport",cat:"life",col:COL.life,r:8,o:0,links:[]},
+ {id:"scene",cat:"life",col:COL.life,r:8,o:1,links:[]},
+ {id:"asso",cat:"life",col:COL.life,r:8,o:2,links:["s_pitch","s_pe"]},
+ {id:"contact",cat:"contact",col:COL.contact,r:9,links:[]},
+ {id:"s_raise",cat:"skill"},{id:"s_pitch",cat:"skill"},{id:"s_ai",cat:"skill"},{id:"s_auto",cat:"skill"},
+ {id:"s_ops",cat:"skill"},{id:"s_events",cat:"skill"},{id:"s_recruit",cat:"skill"},{id:"s_lbo",cat:"skill"},
+ {id:"s_research",cat:"skill"},{id:"s_pe",cat:"skill"},{id:"s_report",cat:"skill"},{id:"s_fund",cat:"skill"},
+ {id:"s_quant",cat:"skill"},{id:"s_psy",cat:"skill"},{id:"s_lang",cat:"skill"}
+];
+NODES.forEach(n=>{if(n.cat==="skill"){n.col=COL.skill;n.r=5.5;n.links=n.links||[];}});
+
+const TXT={
+fr:{
+ title:"Constellation",eyebrow:"Chief of Staff · Paris",tour:"Visite guidée",stop:"Arrêter",reset:"Recentrer",lang:"EN",
+ hint:"Glisse pour tourner · molette pour zoomer · clique un nœud",hintT:"Glisse pour tourner · pince pour zoomer · touche un nœud",
+ cats:{exp:"Expériences",skill:"Compétences",edu:"Formation",life:"Hors cadre"},
+ catOne:{core:"Profil",exp:"Expérience",skill:"Compétence",edu:"Formation",life:"Hors cadre",contact:"Contact"},
+ linked:"Relié à",close:"Fermer",nodes:"Nœuds",links:"Liens",focus:"Focus",
+ contactH:"Parlons-en",contactP:"Pour échanger sur un rôle de Chief of Staff ou de Founder's Associate :",copy:"Copier l'e-mail",copied:"Copié",
+ mailNote:"Le lien ouvre ton application de messagerie ; l'adresse est aussi copiable.",
+ coreH:"Julien Fabre",coreP:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA. Chaque point lumineux est une expérience, une compétence ou un centre d'intérêt ; chaque trait montre ce qui les relie.",
+ boot:["> initialisation du graphe…","> chargement du parcours : 4 expériences, 2 formations","> calcul des liens…","> prêt."],
+ contactT:"Contact",
+ N:{
+  s_raise:["Levée de fonds","Mémo Seed rédigé de bout en bout, pipeline de 80+ VC piloté pour le roadshow du CEO : 80 % de l'objectif du tour sécurisé."],
+  s_pitch:["Pitch et prise de parole","Pitch devant 3 fonds européens à un LP Summit à Bruxelles, seul non-fondateur parmi 11 intervenants. Engagé aussi dans emlyon Oratory and Journalism."],
+  s_ai:["Agents IA","Chez Presage, un agent planifié rédige des commentaires de marché dans la voix du CEO, sous règles versionnées et relecture humaine (volume ×3). Chez Walead, Gemini transcrit chaque entretien en résumé standardisé."],
+  s_auto:["Automatisation","Briefing de veille concurrentielle automatique deux fois par semaine (~1 h gagnée par personne et par jour) et flux Activepieces (~15 min économisées par entretien)."],
+  s_ops:["Opérations et SOPs","Socle opérationnel créé de zéro : base de SOPs vivantes, outils (Slite, Linear, Slack) et workflows IA avec Claude."],
+  s_events:["Événements et partenariats","Dîner privé d'environ 50 invités (budget 10 k€) avec des VC et des dirigeants d'Apple, Nvidia, OpenAI et Mistral. Deux signatures de design partners accélérées : Sopra Steria et Scaleway."],
+  s_recruit:["Recrutement tech","15+ entretiens par semaine pour des postes tech et sales ; recommandations structurées pour 20+ postes seniors, jusqu'à 160 k€ de rémunération."],
+  s_lbo:["Modélisation LBO","10+ modèles LBO pour des PME de 1 à 5 M€ d'EBITDA, au service de la stratégie d'acquisition."],
+  s_research:["Études de marché","40+ secteurs et sociétés : taille, TCAC, marges d'EBITDA, multiples de valorisation."],
+  s_pe:["Private equity","Deux stages en private equity (Tikehau Capital à Paris, WAD Capital à Bruxelles), avec une offre de poste à temps plein reçue chez WAD. Capital Initiation, association étudiante de PE de 150+ membres."],
+  s_report:["Reporting investisseurs","Rapports trimestriels aux investisseurs sur 20 sociétés du fonds de décarbonation de 4,5 Md€ d'encours."],
+  s_fund:["Analyse de fonds","IRR, TVPI, NAV sur des fonds de 100 M€ à 1 Md€ ; modèles d'appels de fonds et de distributions sur 14 fonds, avec cascade (waterfall)."],
+  s_quant:["Esprit quantitatif","Licence de mathématiques appliquées et informatique (probabilités, statistiques) puis GPA 4,00/4,00 à emlyon."],
+  s_psy:["Psychologie et comportement","Licence de psychologie (neurosciences) et certification en économie comportementale (Université de Prague)."],
+  s_lang:["Langues","Français (natif), anglais (C2, TOEFL 105/120), espagnol (B2), arabe (débutant)."]
+ },
+ life:["Sport","Scène","Engagements"]
+},
+en:{
+ title:"Constellation",eyebrow:"Chief of Staff · Paris",tour:"Guided tour",stop:"Stop",reset:"Recenter",lang:"FR",
+ hint:"Drag to orbit · scroll to zoom · click a node",hintT:"Drag to orbit · pinch to zoom · tap a node",
+ cats:{exp:"Experience",skill:"Skills",edu:"Education",life:"Beyond work"},
+ catOne:{core:"Profile",exp:"Experience",skill:"Skill",edu:"Education",life:"Beyond work",contact:"Contact"},
+ linked:"Connected to",close:"Close",nodes:"Nodes",links:"Links",focus:"Focus",
+ contactH:"Let's talk",contactP:"To talk about a Chief of Staff or Founder's Associate role:",copy:"Copy email",copied:"Copied",
+ mailNote:"The link opens your mail app; the address can also be copied.",
+ coreH:"Julien Fabre",coreP:"I build what moves a startup forward: the raise, operations, AI agents. Each point of light is an experience, a skill or an interest; each line shows what connects them.",
+ boot:["> initialising graph…","> loading career: 4 experiences, 2 degrees","> computing links…","> ready."],
+ contactT:"Contact",
+ N:{
+  s_raise:["Fundraising","Wrote the Seed memo end to end and ran an 80+ VC pipeline for the CEO's roadshow: 80% of the round's target secured."],
+  s_pitch:["Pitching and public speaking","Pitched to 3 European funds at an LP Summit in Brussels, the only non-founder among 11 presenters. Also active in emlyon Oratory and Journalism."],
+  s_ai:["AI agents","At Presage, a scheduled agent drafts market commentary in the CEO's voice under versioned rules and human review (3× the volume). At Walead, Gemini turns every interview into a standardised summary."],
+  s_auto:["Automation","Automated competitive-intelligence brief twice a week (~1 h saved per person per day) and Activepieces flows (~15 min saved per interview)."],
+  s_ops:["Operations and SOPs","Built the operating backbone from scratch: living SOPs, tooling (Slite, Linear, Slack) and AI workflows with Claude."],
+  s_events:["Events and partnerships","Private dinner for about 50 guests (10 k€ budget) with VCs and leaders from Apple, Nvidia, OpenAI and Mistral. Accelerated two design-partner signatures: Sopra Steria and Scaleway."],
+  s_recruit:["Tech recruiting","15+ interviews a week for tech and sales roles; structured recommendations for 20+ senior roles, up to 160 k€ in pay."],
+  s_lbo:["LBO modelling","10+ LBO models for SMEs with 1 to 5 M€ of EBITDA, supporting the acquisition strategy."],
+  s_research:["Market research","40+ sectors and companies: size, CAGR, EBITDA margins, valuation multiples."],
+  s_pe:["Private equity","Two private equity internships (Tikehau Capital in Paris, WAD Capital in Brussels), with a full-time offer from WAD. Capital Initiation, a 150+ member student PE association."],
+  s_report:["Investor reporting","Quarterly investor reports on 20 companies of the 4.5 bn€ decarbonisation fund."],
+  s_fund:["Fund analysis","IRR, TVPI, NAV on funds from 100 M€ to 1 bn€; capital-call and distribution models across 14 funds, with waterfall."],
+  s_quant:["Quantitative mindset","Applied mathematics and computer science degree (probability, statistics), then a 4.00/4.00 GPA at emlyon."],
+  s_psy:["Psychology and behaviour","Psychology degree (neuroscience) and a behavioural economics certificate (University of Prague)."],
+  s_lang:["Languages","French (native), English (C2, TOEFL 105/120), Spanish (B2), Arabic (beginner)."]
+ },
+ life:["Sport","Stage","Commitments"]
+}};
+/* nom + texte d'un nœud dans la langue courante */
+function info(n){
+ const L=lang,D=DATA[L],T=TXT[L];
+ if(n.id==="core")return{name:"Julien Fabre",sub:D.ui.tagline};
+ if(n.id==="contact")return{name:T.contactT};
+ if(n.cat==="exp"){const w=D.works[n.w];return{name:w.name,w};}
+ if(n.cat==="edu"){const e=D.edu[n.e];return{name:e.name,e};}
+ if(n.cat==="life"){const o=D.other[n.o];return{name:T.life[n.o],o};}
+ const s=T.N[n.id];return{name:s[0],desc:s[1]};
+}
+
+/* ============ état ============ */
+let lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en";
+const $=s=>document.querySelector(s);
+const cv=$("#cv"),ctx=cv.getContext("2d");
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const touch=matchMedia("(pointer:coarse)").matches;
+let W=0,H=0,DPR=1,FOV=800,CX=0,CY=0,ox=0,oy=0,oxT=0,oyT=0;
+const byId={};NODES.forEach(n=>byId[n.id]=n);
+const vis={exp:true,skill:true,edu:true,life:true};
+let sel=null,hover=null,tourOn=false,tourT=0,tourI=0,lastInt=0;
+const cam={yaw:.6,pitch:.28,dist:900,tx:0,ty:0,tz:0,dT:900,txT:0,tyT:0,tzT:0,vy:0,vp:0};
+let introT=0,intro=0,bootDone=false;
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20260);
+
+/* arêtes + positions (simulation de forces, déterministe) */
+const EDGES=[];
+NODES.forEach(n=>n.links.forEach(t=>{EDGES.push({a:n,b:byId[t],ph:R(),sp:.18+R()*.22,ph2:R()});}));
+NODES.forEach(n=>{n.deg=0;n.nb=[];});
+EDGES.forEach(e=>{e.a.nb.push(e.b);e.b.nb.push(e.a);e.a.deg++;e.b.deg++;});
+(function sim(){
+ const base={core:0,exp:250,edu:310,life:330,contact:360,skill:300};
+ NODES.forEach(n=>{
+  if(n.id==="core"){n.p=[0,0,0];return;}
+  const u=R()*2-1,t=R()*Math.PI*2,s=Math.sqrt(1-u*u),r=base[n.cat];
+  n.p=[s*Math.cos(t)*r,u*r*.8,s*Math.sin(t)*r];n.v=[0,0,0];
+ });
+ for(let it=0;it<700;it++){
+  const k=1-it/700;
+  for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
+   const A=NODES[i],B=NODES[j];let dx=A.p[0]-B.p[0],dy=A.p[1]-B.p[1],dz=A.p[2]-B.p[2];
+   let d2=dx*dx+dy*dy+dz*dz+60;const f=(A.cat==="skill"&&B.cat==="skill"?9000:14000)/d2,d=Math.sqrt(d2);
+   dx/=d;dy/=d;dz/=d;
+   if(A.id!=="core"){A.v[0]+=dx*f;A.v[1]+=dy*f;A.v[2]+=dz*f;}
+   if(B.id!=="core"){B.v[0]-=dx*f;B.v[1]-=dy*f;B.v[2]-=dz*f;}
+  }
+  EDGES.forEach(e=>{
+   const A=e.a,B=e.b;let dx=B.p[0]-A.p[0],dy=B.p[1]-A.p[1],dz=B.p[2]-A.p[2];const d=Math.sqrt(dx*dx+dy*dy+dz*dz)+.01;
+   const L=(A.id==="core"||B.id==="core")?(A.cat==="skill"||B.cat==="skill"?210:290):150;
+   const f=(d-L)*((A.id==="core"||B.id==="core")?.03:.012);dx/=d;dy/=d;dz/=d;
+   if(A.id!=="core"){A.v[0]+=dx*f;A.v[1]+=dy*f;A.v[2]+=dz*f;}
+   if(B.id!=="core"){B.v[0]-=dx*f;B.v[1]-=dy*f;B.v[2]-=dz*f;}
+  });
+  NODES.forEach(n=>{
+   if(n.id==="core")return;
+   n.v[0]-=n.p[0]*.0016;n.v[1]-=n.p[1]*.0026;n.v[2]-=n.p[2]*.0016;
+   for(let q=0;q<3;q++){n.v[q]*=.82;n.p[q]+=n.v[q]*(.4+.6*k);}
+  });
+ }
+ NODES.forEach(n=>{n.p0=n.p.slice();n.ph=R()*6.28;n.s0=[(R()-.5)*1200,(R()-.5)*900,(R()-.5)*1200];});
+})();
+
+/* poussière de peinture : traînées le long des liens + nuage lointain */
+const NP=touch?650:1000,DUST=new Float32Array(NP*8);
+(function(){
+ for(let i=0;i<NP;i++){
+  let x,y,z,tint;
+  if(R()<.62){
+   const e=EDGES[(R()*EDGES.length)|0],t=R(),g=()=>(R()+R()+R()-1.5)*34;
+   x=e.a.p[0]+(e.b.p[0]-e.a.p[0])*t+g();y=e.a.p[1]+(e.b.p[1]-e.a.p[1])*t+g();z=e.a.p[2]+(e.b.p[2]-e.a.p[2])*t+g();
+   tint=e.a.id==="core"?(e.b.col===COL.skill?0:1):0;
+  }else{
+   const u=R()*2-1,t=R()*6.283,s=Math.sqrt(1-u*u),r=320+R()*520;
+   x=s*Math.cos(t)*r;y=u*r*.75;z=s*Math.sin(t)*r;tint=2;
+  }
+  const o=i*8;DUST[o]=x;DUST[o+1]=y;DUST[o+2]=z;DUST[o+3]=R()*6.28;DUST[o+4]=tint;
+  DUST[o+5]=(R()-.5)*1400;DUST[o+6]=(R()-.5)*1100;DUST[o+7]=(R()-.5)*1400;
+ }
+})();
+const TINTS=["rgba(150,180,255,","rgba(255,210,150,","rgba(200,160,255,"];
+
+/* sprites lumineux */
+const spr={};
+function sprite(hex){
+ if(spr[hex])return spr[hex];
+ const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d");
+ const r=parseInt(hex.slice(1,3),16),gg=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+ const gr=g.createRadialGradient(48,48,0,48,48,48);
+ gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.12,`rgba(${r},${gg},${b},.95)`);gr.addColorStop(.35,`rgba(${r},${gg},${b},.35)`);gr.addColorStop(1,`rgba(${r},${gg},${b},0)`);
+ g.fillStyle=gr;g.fillRect(0,0,96,96);return spr[hex]=c;
+}
+function rgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+
+/* projection */
+function proj(p){
+ const x=p[0]-cam.tx,y=p[1]-cam.ty,z=p[2]-cam.tz;
+ const c=Math.cos(cam.yaw),s=Math.sin(cam.yaw);
+ const x1=x*c-z*s,z1=x*s+z*c;
+ const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+ const y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+ const d=cam.dist+z2,f=FOV/Math.max(d,40);
+ return{x:CX+ox+x1*f,y:CY+oy-y1*f,d,f};
+}
+
+function resize(){
+ W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,touch?1.5:2);
+ cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+ FOV=Math.min(W,H)*(W<H?1.25:1.12);CX=W/2;CY=H/2;
+ if(!sel)cam.dT=cam.dist=W<H?1180:900;
+ setOffset();
+}
+function setOffset(){
+ if(sel){if(W>720){oxT=-Math.min(440,W*.92)/2;oyT=0;}else{oxT=0;oyT=-H*.2;}}else{oxT=0;oyT=0;}
+}
+addEventListener("resize",resize);
+
+/* sélection */
+const panel=$("#panel");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function lnk(n){const i=info(n);return`<button class="ln" type="button" data-go="${n.id}" style="--c:${n.col}"><i></i>${esc(i.name)}</button>`;}
+function renderPanel(){
+ if(!sel){panel.classList.remove("open");panel.innerHTML="";document.body.classList.remove("sel");return;}
+ const n=sel,i=info(n),T=TXT[lang],D=DATA[lang];let h="";
+ const catLabel=T.catOne[n.cat];
+ h+=`<button class="btn x" type="button" id="px" aria-label="${T.close}">✕</button><div class="cat" style="--c:${n.col}"><i></i>${catLabel}</div><h2>${esc(i.name)}</h2>`;
+ if(n.cat==="exp"){
+  const w=i.w;h+=`<p class="meta">${esc(w.role)} · ${esc(w.place)} · ${esc(w.when)}</p><ul style="--c:${n.col}">${w.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><div class="tech">${esc(w.tech)}</div>`;
+ }else if(n.cat==="edu"){
+  h+=`<p class="meta">${esc(i.e.when)}</p><p>${esc(i.e.line)}</p>`;
+ }else if(n.cat==="life"){
+  h+=`<p>${esc(i.o.v)}</p>`;
+ }else if(n.cat==="skill"){
+  h+=`<p>${esc(i.desc)}</p>`;
+ }else if(n.id==="core"){
+  h+=`<p>${esc(T.coreP)}</p><div class="figs">${D.figures.map(f=>`<div class="fig"><b>${esc(f.n)}</b><span>${esc(f.c)}</span></div>`).join("")}</div>`;
+ }else if(n.id==="contact"){
+  h+=`<p>${esc(T.contactP)}</p><p class="mail"><a class="lk" href="mailto:${EMAIL}">${EMAIL}</a></p><p><a class="lk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p><p><button class="btn" type="button" id="cp">${T.copy}</button></p>`;
+ }
+ const nb=n.nb.filter(m=>m.id!=="core"||n.id!=="core");
+ if(nb.length&&n.id!=="contact")h+=`<h3>${T.linked}</h3><div class="chips" style="--c:${n.col}">${nb.map(lnk).join("")}</div>`;
+ panel.innerHTML=h;panel.style.setProperty("--c",n.col);panel.classList.add("open");panel.scrollTop=0;document.body.classList.add("sel");
+ $("#px").onclick=()=>select(null);
+ panel.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{stopTour();select(byId[b.dataset.go]);});
+ const cp=$("#cp");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);cp.textContent=T.copied;}catch(e){cp.textContent=EMAIL;}};
+}
+function select(n){
+ sel=n;
+ if(n){cam.txT=n.p[0];cam.tyT=n.p[1];cam.tzT=n.p[2];cam.dT=Math.max(W<H?300:230,Math.min(420,cam.dist));}
+ else{cam.txT=cam.tyT=cam.tzT=0;cam.dT=W<H?1180:900;}
+ setOffset();renderPanel();updReadout();
+}
+function updReadout(){
+ const T=TXT[lang];$("#readout").innerHTML=`${T.nodes} <b>${NODES.length}</b> · ${T.links} <b>${EDGES.length}</b><br>${T.focus} <b>${sel?esc(info(sel).name):"—"}</b>`;
+}
+
+/* visite guidée */
+const TOUR=["core","presage","s_raise","s_ai","walead","wad","s_pe","tikehau","emlyon","contact"];
+function stopTour(){tourOn=false;const b=$("#tour");b.setAttribute("aria-pressed","false");b.textContent=TXT[lang].tour;}
+function startTour(){tourOn=true;tourI=0;tourT=0;const b=$("#tour");b.setAttribute("aria-pressed","true");b.textContent=TXT[lang].stop;select(byId[TOUR[0]]);}
+$("#tour").onclick=()=>tourOn?stopTour():startTour();
+$("#reset").onclick=()=>{stopTour();select(null);};
+$("#lang").onclick=()=>{lang=lang==="fr"?"en":"fr";document.documentElement.lang=lang;ui();renderPanel();updReadout();};
+
+function ui(){
+ const T=TXT[lang];
+ $("#eyebrow").textContent=T.eyebrow;$("#tour").textContent=tourOn?T.stop:T.tour;$("#reset").textContent=T.reset;$("#lang").textContent=T.lang;
+ $("#hint").textContent=touch?T.hintT:T.hint;
+ const lg=$("#legend");lg.innerHTML="";
+ [["exp","#ff6a4d"],["skill",COL.skill],["edu",COL.edu],["life",COL.life]].forEach(([k,c])=>{
+  const b=document.createElement("button");b.className="chip";b.type="button";b.style.setProperty("--c",c);b.setAttribute("aria-pressed",vis[k]);
+  b.innerHTML=`<i></i>${T.cats[k]}`;b.onclick=()=>{vis[k]=!vis[k];b.setAttribute("aria-pressed",vis[k]);if(sel&&!isVis(sel))select(null);};lg.append(b);
+ });
+ const ix=$("#idx");ix.innerHTML="";
+ NODES.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=info(n).name;b.onclick=()=>{stopTour();select(n);};ix.append(b);});
+ updReadout();
+}
+const isVis=n=>n.cat==="core"||n.cat==="contact"||vis[n.cat];
+
+/* interactions */
+const ptrs=new Map();let drag=0,moved=0,pinchD=0;
+cv.addEventListener("pointerdown",e=>{
+ cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;lastInt=performance.now();
+ if(ptrs.size===2){const a=[...ptrs.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
+ cv.classList.add("drag");
+});
+cv.addEventListener("pointermove",e=>{
+ const p=ptrs.get(e.pointerId);
+ if(!p){pick(e.clientX,e.clientY,true);return;}
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);lastInt=performance.now();
+ if(ptrs.size===2){
+  const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+  if(pinchD){cam.dT=cam.dist=Math.max(140,Math.min(1500,cam.dist*pinchD/d));}pinchD=d;
+ }else if(moved>4){
+  if(tourOn)stopTour();
+  cam.yaw-=dx*.006;cam.pitch=Math.max(-1.25,Math.min(1.25,cam.pitch+dy*.005));cam.vy=-dx*.006;cam.vp=0;
+ }
+});
+function up(e){
+ const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);pinchD=0;
+ if(!ptrs.size)cv.classList.remove("drag");
+ if(had&&e.type==="pointerup"&&moved<6){const n=pick(e.clientX,e.clientY,false);if(n){stopTour();select(n);}else if(sel&&!touch){}}
+}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();lastInt=performance.now();cam.dT=cam.dist=Math.max(140,Math.min(1500,cam.dist*Math.exp(e.deltaY*.0011)));},{passive:false});
+addEventListener("keydown",e=>{
+ if(e.key==="Escape"){stopTour();select(null);}
+ else if(e.key==="ArrowLeft")cam.yaw-=.12;else if(e.key==="ArrowRight")cam.yaw+=.12;
+ else if(e.key==="ArrowUp")cam.pitch=Math.min(1.25,cam.pitch+.1);else if(e.key==="ArrowDown")cam.pitch=Math.max(-1.25,cam.pitch-.1);
+ else if(e.key==="+"||e.key==="=")cam.dT=cam.dist=Math.max(140,cam.dist*.9);else if(e.key==="-")cam.dT=cam.dist=Math.min(1500,cam.dist*1.1);
+});
+let SP=[];
+function pick(x,y,hov){
+ let best=null,bd=1e9;
+ for(const s of SP){if(!isVis(s.n))continue;const d=Math.hypot(s.x-x,s.y-y),rr=Math.max(14,s.rad+8);if(d<rr&&s.dep<bd){bd=s.dep;best=s.n;}}
+ if(hov){hover=best;cv.classList.toggle("hot",!!best);}
+ return best;
+}
+
+/* rendu */
+let t0=performance.now(),last=t0;
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const T=now/1000;
+ if(bootDone)introT+=dt;intro=ease(introT/2.6);
+ /* caméra */
+ const k=1-Math.pow(.0009,dt);
+ cam.tx+=(cam.txT-cam.tx)*k;cam.ty+=(cam.tyT-cam.ty)*k;cam.tz+=(cam.tzT-cam.tz)*k;
+ if(sel||tourOn){cam.dist+=(cam.dT-cam.dist)*k;}
+ ox+=(oxT-ox)*k;oy+=(oyT-oy)*k;
+ if(!reduce&&!ptrs.size){cam.yaw+=cam.vy;cam.vy*=.93;if(!sel&&performance.now()-lastInt>2500)cam.yaw+=dt*.07;else if(sel)cam.yaw+=dt*.025;}
+ if(tourOn){tourT+=dt;if(tourT>4.6){tourT=0;tourI=(tourI+1)%TOUR.length;select(byId[TOUR[tourI]]);}}
+ /* nœuds : léger flottement + apparition */
+ NODES.forEach(n=>{
+  const f=n.id==="core"?0:1;
+  n.p[0]=n.p0[0]+Math.sin(T*.4+n.ph)*4*f;n.p[1]=n.p0[1]+Math.cos(T*.5+n.ph*1.3)*5*f;n.p[2]=n.p0[2]+Math.sin(T*.35+n.ph*.7)*4*f;
+ });
+ if(sel){cam.txT=sel.p[0];cam.tyT=sel.p[1];cam.tzT=sel.p[2];}
+ ctx.clearRect(0,0,W,H);
+ ctx.globalCompositeOperation="lighter";
+ /* poussière */
+ const buckets=[[],[],[]];
+ for(let i=0;i<NP;i++){
+  const o=i*8,ph=DUST[o+3],e=intro;
+  const bx=DUST[o],by=DUST[o+1],bz=DUST[o+2];
+  const ex=bx+Math.sin(T*.3+ph)*6,ey=by+Math.cos(T*.37+ph*1.7)*6,ez=bz+Math.sin(T*.27+ph*.9)*6;
+  const p=[DUST[o+5]+(ex-DUST[o+5])*e,DUST[o+6]+(ey-DUST[o+6])*e,DUST[o+7]+(ez-DUST[o+7])*e];
+  const a=proj(p);if(a.d<60||a.x<-20||a.x>W+20||a.y<-20||a.y>H+20)continue;
+  const L=(5+Math.sin(ph*3)*3)*a.f*(1.2-.6*e)+1.2;
+  const q=proj([p[0]+Math.cos(ph)*7,p[1]+Math.sin(ph*2)*3,p[2]+Math.sin(ph)*7]);
+  const al=Math.max(.05,Math.min(.8,(1400-a.d)/1100))*(.35+.5*e);
+  buckets[DUST[o+4]|0].push(a.x,a.y,q.x,q.y,al);
+ }
+ ctx.lineCap="round";
+ for(let b=0;b<3;b++){
+  for(let lv=0;lv<3;lv++){
+   ctx.beginPath();const arr=buckets[b];let any=false;
+   for(let i=0;i<arr.length;i+=5){
+    const al=arr[i+4];const l=al<.28?0:al<.5?1:2;if(l!==lv)continue;
+    ctx.moveTo(arr[i],arr[i+1]);ctx.lineTo(arr[i+2]+(arr[i+2]-arr[i])*.8,arr[i+3]+(arr[i+3]-arr[i+1])*.8);any=true;
+   }
+   if(any){ctx.strokeStyle=TINTS[b]+(.16+lv*.2)+")";ctx.lineWidth=.8+lv*.35;ctx.stroke();}
+  }
+ }
+ /* projections des nœuds */
+ SP=[];
+ NODES.forEach(n=>{
+  const pr=proj(n.p);const rad=n.r*pr.f*(n===sel?1.25:1);
+  SP.push({n,x:pr.x,y:pr.y,dep:pr.d,rad,f:pr.f});n.s=SP[SP.length-1];
+ });
+ const focus=sel||hover;
+ const nearSel=m=>focus&&(m===focus||focus.nb.includes(m));
+ /* liens */
+ EDGES.forEach(e=>{
+  const A=e.a.s,B=e.b.s;if(A.dep<50||B.dep<50)return;
+  const vis2=isVis(e.a)&&isVis(e.b);
+  let al=vis2?.2:.03;const hot=focus&&(e.a===focus||e.b===focus);
+  if(focus&&!hot)al*=.45;if(hot)al=.8;al*=.3+.7*intro;
+  const g=ctx.createLinearGradient(A.x,A.y,B.x,B.y),c1=rgb(e.a.col),c2=rgb(e.b.col);
+  g.addColorStop(0,`rgba(${c1[0]},${c1[1]},${c1[2]},${al})`);g.addColorStop(1,`rgba(${c2[0]},${c2[1]},${c2[2]},${al})`);
+  ctx.strokeStyle=g;ctx.lineWidth=hot?1.6:1;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+  if(vis2&&!reduce){
+   const np=hot?2:1;
+   for(let q=0;q<np;q++){
+    const u=((T*e.sp+e.ph+q*.5)%1);
+    const px=e.a.p[0]+(e.b.p[0]-e.a.p[0])*u,py=e.a.p[1]+(e.b.p[1]-e.a.p[1])*u,pz=e.a.p[2]+(e.b.p[2]-e.a.p[2])*u;
+    const pp=proj([px,py,pz]);const cc=u<.5?c1:c2;
+    ctx.globalAlpha=(hot?1:.6)*intro;ctx.drawImage(sprite(u<.5?e.a.col:e.b.col),pp.x-6*pp.f-3,pp.y-6*pp.f-3,12*pp.f+6,12*pp.f+6);ctx.globalAlpha=1;
+   }
+  }
+ });
+ /* nœuds, du plus loin au plus proche */
+ const order=SP.slice().sort((a,b)=>b.dep-a.dep);
+ ctx.font=`${W<720?10:11}px ${getComputedStyle(document.body).getPropertyValue("--mono")||"monospace"}`;
+ ctx.textBaseline="middle";
+ for(const s of order){
+  const n=s.n,v=isVis(n);if(s.dep<50)continue;
+  const appear=Math.max(0,Math.min(1,(intro-.15-(n.deg%7)*.04)*2.2));
+  let al=(v?1:.12)*appear;if(focus&&!nearSel(n)&&v)al*=.4;
+  const gl=s.rad*(n.cat==="skill"?5:6.5)*(1+.06*Math.sin(T*2+n.ph));
+  ctx.globalAlpha=al;ctx.drawImage(sprite(n.col),s.x-gl,s.y-gl,gl*2,gl*2);
+  ctx.globalAlpha=al;
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1.6,s.rad*.34),0,6.283);ctx.fill();
+  if(n.cat==="exp"||n.cat==="core"||n.cat==="edu"){
+   ctx.strokeStyle=n.col;ctx.globalAlpha=al*.75;ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.rad*.78,0,6.283);ctx.stroke();
+  }
+  if(n===sel){
+   const rr=s.rad*1.5+3*Math.sin(T*3);ctx.globalAlpha=.9;ctx.strokeStyle=n.col;ctx.setLineDash([4,5]);ctx.lineDashOffset=-T*14;ctx.beginPath();ctx.arc(s.x,s.y,rr,0,6.283);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.globalAlpha=1;
+ }
+ /* étiquettes (mode normal pour la lisibilité) */
+ ctx.globalCompositeOperation="source-over";
+ for(const s of order){
+  const n=s.n;if(!isVis(n)||s.dep<50)continue;
+  const big=n.cat==="exp"||n.cat==="core"||n.cat==="contact";
+  const show=big||n===focus||(focus&&nearSel(n))||(n.cat==="skill"&&s.f>1.25)||(n.cat!=="skill"&&s.f>.8);
+  if(!show)continue;
+  const a=Math.max(0,Math.min(1,(intro-.5)*2))*(focus&&!nearSel(n)?.35:1)*(big||n===focus?1:.75);
+  if(a<=.02)continue;
+  const nm=info(n).name;
+  ctx.globalAlpha=a;ctx.fillStyle=n===focus?"#fff":(big?"#e8ecff":"#aeb8e6");
+  ctx.fillText(nm,s.x+s.rad*.6+9,s.y-s.rad*.1);
+ }
+ ctx.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+
+/* démarrage */
+function boot(){
+ const T=TXT[lang],pre=$("#bootTxt");let i=0,ch=0,cur="";
+ function done(){if(bootDone)return;bootDone=true;$("#boot").classList.add("off");setTimeout(()=>$("#boot").remove(),1000);}
+ $("#boot").addEventListener("click",done);
+ if(reduce){done();return;}
+ (function step(){
+  if(bootDone)return;
+  if(i>=T.boot.length){setTimeout(done,500);return;}
+  const line=T.boot[i];ch++;
+  pre.innerHTML=T.boot.slice(0,i).join("\n")+(i?"\n":"")+esc(line.slice(0,ch))+'<span class="cur"></span>';
+  if(ch>=line.length){i++;ch=0;setTimeout(step,260);}else setTimeout(step,22);
+ })();
+ setTimeout(done,6000);
+}
+document.documentElement.lang=lang;
+resize();ui();boot();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
