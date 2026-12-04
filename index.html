@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julien Fabre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan : galerie de nuit, une salle qui défile. Le visiteur (personnage) marche, les tableaux grossissent à son approche, un clic ouvre la fiche. */
+:root{
+  --night:#0e0e12; --wall:#17171d; --ink:#17161b; --paper:#f4f2ee; --mute:#5d5963; --lamp:255,238,205;
+  --vermilion:#d9482b; --ochre:#c08a2e;
+  --f-display:"Bodoni Moda",Georgia,serif; --f-body:"Instrument Sans",system-ui,sans-serif; --f-mono:"DM Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:#f3efe6;font-family:var(--f-body);line-height:1.5}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--vermilion);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;overflow:clip;background:radial-gradient(120% 90% at 40% 10%,#24242d 0%,#141419 62%,#0c0c10 100%)}
+#world{position:absolute;left:0;top:0;height:100%;will-change:transform;
+  background:linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/260px 100%}
+.floor{position:absolute;left:0;right:0;top:74%;bottom:0;background:linear-gradient(#1b1b22,#09090c 85%);border-top:1px solid rgba(255,255,255,.14)}
+.floor::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(rgba(255,255,255,.07),transparent)}
+.slot{position:absolute;top:10%}
+.spot{position:absolute;left:50%;top:-10%;height:78%;transform:translateX(-50%);background:linear-gradient(rgba(var(--lamp),.26),rgba(var(--lamp),0) 85%);clip-path:polygon(32% 0,68% 0,115% 100%,-15% 100%);pointer-events:none;opacity:0}
+.frame{position:absolute;inset:0;padding:7px;border:0;background:#0b0b0e;box-shadow:0 0 0 1px #3b3a44,0 0 0 4px #121216,0 0 0 5px #a98a4d55,0 22px 50px rgba(0,0,0,.6);cursor:pointer;transform-origin:50% 50%;will-change:transform,filter}
+.frame canvas{display:block;width:100%;height:100%;object-fit:cover}
+.frame:hover{box-shadow:0 0 0 1px #6b6a78,0 0 0 4px #121216,0 0 0 5px #d9b66d,0 22px 50px rgba(0,0,0,.6)}
+.plaque{position:absolute;left:50%;top:100%;margin-top:14px;white-space:nowrap;text-align:center;pointer-events:none;will-change:transform,opacity}
+.plaque b{display:block;font-family:var(--f-display);font-weight:600;font-size:1.05rem;color:#f0eadc}
+.plaque span{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;color:#a29cad}
+.intro{position:absolute;top:13%;max-width:min(760px,86vw);color:#f3efe6}
+.eyebrow{margin:0;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#d8cfbe}
+.intro h1{margin:.1em 0 .2em;font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(3rem,min(11vw,17vh),9rem);line-height:.92;letter-spacing:-.025em;text-wrap:balance}
+.tag{margin:0;max-width:34ch;font-size:clamp(1.05rem,2vw,1.4rem);color:#ebe5d8}
+.walk{margin:22px 0 0;font-family:var(--f-mono);font-size:.78rem;color:#d3cabb}
+.made{margin:10px 0 0;font-family:var(--f-mono);font-size:.7rem;color:#8d8798}
+#char{position:absolute;left:0;bottom:7%;height:30%;width:0;z-index:3;will-change:transform;pointer-events:none}
+#flip{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1/2;transform:translateX(-50%) scaleX(var(--dir,1))}
+#flip svg{width:100%;height:100%;overflow:visible;display:block}
+.shadow{position:absolute;left:0;bottom:-3%;width:46%;height:5%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);}
+.legA,.legB,.armA,.armB{transform-box:fill-box;transform-origin:50% 0}
+.walking .legA{animation:swing .46s ease-in-out infinite alternate}
+.walking .legB{animation:swing .46s ease-in-out infinite alternate-reverse}
+.walking .armA{animation:swing .46s ease-in-out infinite alternate-reverse}
+.walking .armB{animation:swing .46s ease-in-out infinite alternate}
+.walking .body{animation:bob .23s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+
+.top{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(16px,3vw,32px);color:#fff;mix-blend-mode:difference;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.top>*{pointer-events:auto}
+.top .mark{background:none;border:0;padding:8px 0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
+.lang{display:flex;gap:2px}
+.lang button{background:none;border:0;letter-spacing:inherit;padding:8px 10px;cursor:pointer;opacity:.55}
+.lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:center;padding:6px 10px;background:rgba(10,10,14,.7);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100vw - 150px)}
+.nav button{border:0;background:rgba(255,255,255,.28);width:11px;height:11px;border-radius:50%;padding:0;cursor:pointer;flex:none;position:relative}
+.nav button::after{content:"";position:absolute;inset:-9px}
+.nav button[aria-current="true"]{background:#f3efe6;transform:scale(1.35)}
+.arrow{position:fixed;bottom:10px;z-index:6;width:52px;height:44px;border:1px solid rgba(255,255,255,.22);background:rgba(10,10,14,.7);color:#f3efe6;font-size:1.2rem;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.arrow.l{left:12px}.arrow.r{right:12px}
+.arrow:active{background:#f3efe6;color:var(--ink)}
+.prompt{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:6;padding:8px 14px;background:#f3efe6;color:var(--ink);font-family:var(--f-mono);font-size:.76rem;letter-spacing:.04em;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0}
+.prompt[hidden]{display:none}
+
+.panel{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:rgba(5,5,8,.7)}
+.panel[hidden]{display:none}
+.sheet{position:relative;width:min(720px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--paper);color:var(--ink);border-top:3px solid var(--acc,#222);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.banner{height:96px;background-size:cover;background-position:center}
+.close{position:absolute;top:10px;right:10px;width:38px;height:38px;border:1px solid rgba(255,255,255,.7);background:rgba(10,10,14,.65);color:#fff;font-size:1.1rem;cursor:pointer}
+.body-in{padding:clamp(18px,3vw,34px)}
+.cartel{margin:0 0 16px;padding-left:12px;border-left:2px solid var(--acc,#222);font-family:var(--f-mono);font-size:.74rem;line-height:1.7;color:var(--mute);white-space:pre-line}
+.sheet h2{margin:0 0 .15em;font-family:var(--f-display);font-weight:600;font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.05;text-wrap:balance}
+.role{margin:0 0 1rem;font-weight:500;color:#3a3840}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.pts li{position:relative;padding-left:20px;max-width:65ch}
+.pts li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:1px;background:var(--acc,#222);transform:rotate(12deg)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #d6d2ca}
+.fig b{display:block;font-family:var(--f-display);font-weight:600;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1}
+.fig span{display:block;margin-top:.35rem;font-size:.78rem;color:#47444e;line-height:1.35}
+@media (max-width:620px){.figs{grid-template-columns:repeat(2,1fr)}}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:12px 22px;margin:0}
+dl.kv dt{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:.25em}
+dl.kv dd{margin:0;max-width:60ch}
+dl.kv .name{display:block;font-weight:600}
+@media (max-width:560px){dl.kv{grid-template-columns:1fr;gap:2px}dl.kv dd{margin-bottom:12px}}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid #d6d2ca}
+.pager button{padding:10px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--f-mono);font-size:.78rem;cursor:pointer}
+.pager button:hover{background:var(--ink);color:var(--paper)}
+.sheet form{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.sheet input[type=text]{flex:1 1 220px;min-width:0;padding:12px 14px;border:1px solid #2a2830;background:#fff;color:var(--ink);font:inherit}
+.sheet .go{padding:12px 20px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.82rem;cursor:pointer}
+.sheet .go:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{padding:7px 12px;border:1px solid #8a8794;background:transparent;color:#2c2a31;font-size:.85rem;cursor:pointer}
+.answer{min-height:3.2em;margin:0;padding-left:14px;border-left:2px solid var(--acc);font-family:var(--f-display);font-style:italic;font-size:1.1rem;line-height:1.5;max-width:60ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mail{display:inline-block;margin:.2rem 0 .6rem;font-family:var(--f-display);font-weight:600;font-size:clamp(1.3rem,3.4vw,1.9rem);overflow-wrap:anywhere}
+.sheet a{color:inherit}
+.made2{margin:18px 0 0;font-family:var(--f-mono);font-size:.72rem;color:var(--mute)}
+</style>
+
+<div id="stage">
+  <div id="world">
+    <div class="floor"></div>
+    <div id="char"><div class="shadow"></div><div id="flip">
+      <svg viewBox="0 0 60 120" aria-hidden="true">
+        <g class="body">
+          <g class="armB"><rect x="25" y="30" width="7" height="34" rx="3.5" fill="#cfc8b8"/></g>
+          <g class="legB"><rect x="26" y="72" width="9" height="40" rx="3" fill="#1f1f27"/><rect x="26" y="108" width="15" height="6" rx="3" fill="#0b0b0e"/></g>
+          <g class="legA"><rect x="26" y="72" width="9" height="40" rx="3" fill="#2b2b35"/><rect x="26" y="108" width="15" height="6" rx="3" fill="#0b0b0e"/></g>
+          <rect x="20" y="28" width="21" height="48" rx="9" fill="#f3efe6"/>
+          <rect x="21" y="26" width="19" height="7" rx="3" fill="#d9482b"/>
+          <rect x="35" y="30" width="6" height="16" rx="3" fill="#d9482b"/>
+          <g class="armA"><rect x="26" y="30" width="7" height="34" rx="3.5" fill="#f3efe6"/></g>
+          <circle cx="31" cy="15" r="10" fill="#e8c9a8"/>
+          <path d="M20.5 13 C21 3 38 1 41 11 C36 8 28 8 20.5 13Z" fill="#2a2018"/>
+          <path d="M40 15 l4 2.5 l-4 1.5z" fill="#e1bf9b"/>
+          <path d="M19 6 C23 -2 37 -2 42 5 C34 3 26 3 19 6Z" fill="#17161b"/>
+        </g>
+      </svg></div></div>
+  </div>
+</div>
+<header class="top">
+  <button type="button" class="mark" id="markBtn">J. Fabre</button>
+  <div class="lang" role="group" aria-label="Langue / Language">
+    <button type="button" data-l="fr" aria-pressed="true">FR</button>
+    <button type="button" data-l="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<button type="button" class="arrow l" id="bl" aria-label="Marcher vers la gauche / Walk left">&#9664;</button>
+<button type="button" class="arrow r" id="br" aria-label="Marcher vers la droite / Walk right">&#9654;</button>
+<nav class="nav" id="nav" aria-label="Salles"></nav>
+<button type="button" class="prompt" id="prompt" hidden></button>
+<div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div>
+<noscript><p style="position:fixed;z-index:30;left:24px;top:90px;color:#f3efe6">Julien Fabre, Chief of Staff. fabre.julien33@gmail.com</p></noscript>
+
+<script>
+"use strict";
+/* ============ CONTENU : modifier ici pour ajouter un projet, une section ou une langue ============ */
+const EMAIL="fabre.julien33@gmail.com";
+const LINKEDIN="https://www.linkedin.com/in/julien-fabre-emlyon/";
+
+const DATA={
+fr:{
+ ui:{
+  eyebrow:"Chief of Staff · Paris",
+  tagline:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA.",
+  hint:"Bouge la souris pour peindre. Fais défiler : le tableau se remplit.",
+  hintTouch:"Touche l'écran et fais défiler : le tableau se remplit.",
+  cta1:"Voir les œuvres", tech:"Technique",
+  secEdu:"Formation", secOther:"Hors cadre", secGuide:"L'audioguide",
+  guideSub:"Posez une question sur le parcours de Julien. Un guide IA répond à partir de son CV.",
+  label:"Votre question", placeholder:"Qu'a construit Julien chez Presage ?", ask:"Demander",
+  chips:["Qu'a-t-il construit chez Presage ?","Quel est son profil en finance ?","Quels outils IA maîtrise-t-il ?"],
+  thinking:"Le guide réfléchit…", denied:"Le guide n'a pas pu répondre : l'autorisation a été refusée.",
+  slow:"Trop de questions d'un coup. Réessayez dans un instant.", fail:"Le guide n'est pas disponible pour le moment.",
+  secContact:"Contact", contactText:"Pour échanger sur un rôle de Chief of Staff ou de Founder's Associate :",
+  footer:"Peint en direct dans le navigateur. Conçu avec Claude.",
+  guidePrompt:"Tu es l'audioguide d'une exposition dont l'unique œuvre est le parcours professionnel de Julien Fabre. Réponds à la question du visiteur en 2 à 4 phrases, avec un ton chaleureux et précis, à la troisième personne, dans la langue de la question. Utilise uniquement les faits ci-dessous. Si l'information n'y figure pas, dis-le et invite à écrire à Julien. N'invente aucun chiffre."
+ },
+ figures:[
+  {n:"80 %",c:"de l'objectif de la levée Seed sécurisé, roadshow du CEO"},
+  {n:"80+",c:"fonds VC dans le pipeline géré pour la levée"},
+  {n:"~1 h",c:"gagnée par personne et par jour grâce à la veille automatisée"},
+  {n:"×3",c:"de volume de posts avec l'agent IA, en 2 à 3 fois moins de temps"}
+ ],
+ works:[
+  {id:"presage",name:"Presage",place:"Paris",when:"juillet 2026, 6 mois",role:"Stage de Chief of Staff",tech:"Claude, Slite, Linear, Slack",
+   points:[
+    "Mémo Seed rédigé de bout en bout, et pipeline de 80+ VC piloté pour le roadshow du CEO : 80 % de l'objectif du tour sécurisé.",
+    "Pitch devant 3 fonds européens à un LP Summit à Bruxelles, seul non-fondateur parmi 11 intervenants. Un contact d'une société en portefeuille est revenu pour un conseil d'ingénierie.",
+    "Socle opérationnel créé de zéro : base de SOPs vivantes, outils, workflows IA avec Claude, dont un briefing de veille concurrentielle automatique deux fois par semaine (~1 h gagnée par personne et par jour).",
+    "Agent IA planifié qui rédige des commentaires de marché dans la voix du CEO, sous règles versionnées et relecture humaine : volume de posts multiplié par 3, en 2 à 3 fois moins de temps.",
+    "Dîner privé d'environ 50 invités (budget 10 k€) avec des VC et des dirigeants d'Apple, Nvidia, OpenAI et Mistral. Deux signatures de design partners accélérées : Sopra Steria et Scaleway."
+   ]},
+  {id:"walead",name:"Walead",place:"À distance",when:"depuis octobre 2025",role:"Recruteur tech, freelance à temps partiel. Offre de poste à temps plein reçue.",tech:"Activepieces, Gemini, Slack",
+   points:[
+    "15+ entretiens par semaine pour des postes tech et sales : compétences techniques, anglais, motivation.",
+    "Recommandations de recrutement structurées pour 20+ postes seniors, jusqu'à 160 k€ de rémunération.",
+    "Automatisation Activepieces : Gemini transcrit chaque entretien en résumé Slack standardisé pour le manager, environ 15 minutes d'administratif économisées par entretien."
+   ]},
+  {id:"wad",name:"WAD Capital",place:"Bruxelles",when:"mars 2025, 6 mois",role:"Stage en private equity. Offre de poste à temps plein reçue.",tech:"Modèles LBO, études sectorielles",
+   points:[
+    "Études de marché sur 40+ secteurs et sociétés : taille, TCAC, marges d'EBITDA, multiples de valorisation.",
+    "10+ modèles LBO pour des PME de 1 à 5 M€ d'EBITDA, au service de la stratégie d'acquisition.",
+    "Analyse de productivité d'une société de sécurité et propositions d'incitations pour réduire l'absentéisme.",
+    "20+ entretiens CEO-in-Residence, avec des questions structurées pour évaluer leadership et adéquation stratégique."
+   ]},
+  {id:"tikehau",name:"Tikehau Capital",place:"Paris",when:"juillet 2024, 6 mois",role:"Stage en fonds de private equity",tech:"IRR, TVPI, NAV, waterfall",
+   points:[
+    "Rapports trimestriels aux investisseurs sur 20 sociétés du fonds de décarbonation de 4,5 Md€ d'encours.",
+    "Suivi des flux de trésorerie et analyse de performance (IRR, TVPI, NAV) sur des fonds de 100 M€ à 1 Md€.",
+    "Modèles d'appels de fonds et de distributions sur 14 fonds, avec cascade de distribution (waterfall).",
+    "Contribution au mémo d'investissement d'une opération de 30 M€ dans les énergies renouvelables."
+   ]}
+ ],
+ edu:[
+  {name:"emlyon business school",when:"2023–2026",line:"MSc in Management, Grande École. Parcours stratégie très sélectif, gestion stratégique, finance d'entreprise. GPA 4,00/4,00."},
+  {name:"Université de Bordeaux",when:"2018–2022",line:"Licence de mathématiques appliquées et informatique, et licence de psychologie : probabilités, statistiques, neurosciences. GPA 3,60/4,00."}
+ ],
+ other:[
+  {k:"Sport",v:"Tennis (12 ans, classé 15/1). Raid de 160 km en 4 jours sur le GR20."},
+  {k:"Scène",v:"Danse contemporaine (3e équipe aux championnats de France). Clarinette (10 ans)."},
+  {k:"Engagements",v:"Capital Initiation (association étudiante de private equity, 150+ membres), emlyon Oratory and Journalism, emlyon Solidarity, candidat SEO London."},
+  {k:"Apprendre",v:"Certification en économie comportementale (Université de Prague)."},
+  {k:"Langues",v:"Français (natif), anglais (C2, TOEFL 105/120), espagnol (B2), arabe (débutant)."},
+  {k:"Outils",v:"Claude, Gemini, Activepieces, Slite, Linear, Slack, Google Workspace, Microsoft Office."}
+ ]
+},
+en:{
+ ui:{
+  eyebrow:"Chief of Staff · Paris",
+  tagline:"I build what moves a startup forward: the raise, operations, AI agents.",
+  hint:"Move the mouse to paint. Scroll to fill the canvas.",
+  hintTouch:"Touch the screen and scroll to fill the canvas.",
+  cta1:"See the work", tech:"Medium",
+  secEdu:"Education", secOther:"Beyond work", secGuide:"Audio guide",
+  guideSub:"Ask about Julien's background. An AI guide answers from his CV.",
+  label:"Your question", placeholder:"What did Julien build at Presage?", ask:"Ask",
+  chips:["What did he build at Presage?","What is his finance background?","Which AI tools does he use?"],
+  thinking:"The guide is thinking…", denied:"The guide could not answer: permission was declined.",
+  slow:"Too many questions at once. Try again in a moment.", fail:"The guide is not available right now.",
+  secContact:"Contact", contactText:"To talk about a Chief of Staff or Founder's Associate role:",
+  footer:"Painted live in the browser. Made with Claude.",
+  guidePrompt:"You are the audio guide of an exhibition whose only work is the career of Julien Fabre. Answer the visitor's question in 2 to 4 sentences, warm and precise, in the third person, in the language of the question. Use only the facts below. If the information is not there, say so and invite the visitor to write to Julien. Do not invent any figure."
+ },
+ figures:[
+  {n:"80%",c:"of the Seed round target secured, on the CEO's roadshow"},
+  {n:"80+",c:"VC funds in the pipeline run for the raise"},
+  {n:"~1 h",c:"saved per person per day by the automated intelligence briefing"},
+  {n:"×3",c:"post volume with the AI agent, in 2 to 3 times less time"}
+ ],
+ works:[
+  {id:"presage",name:"Presage",place:"Paris",when:"July 2026, 6 months",role:"Chief of Staff intern",tech:"Claude, Slite, Linear, Slack",
+   points:[
+    "Wrote the Seed memo end to end and ran an 80+ VC pipeline for the CEO's roadshow, helping secure 80% of the round's target.",
+    "Pitched to 3 European funds at an LP Summit in Brussels, the only non-founder among 11 presenters. A portfolio company reached out afterwards for engineering advice.",
+    "Built the operating backbone from scratch: a knowledge base of living SOPs, tooling and AI workflows with Claude, including an automated twice-weekly competitive-intelligence briefing (~1 h saved per person per day).",
+    "Designed a scheduled AI agent that drafts market commentary in the CEO's voice under a versioned rulebook with human review: 3x the posting volume in 2 to 3 times less time.",
+    "Curated an invite-only dinner of about 50 guests (€10k budget) with VC partners and executives from Apple, Nvidia, OpenAI and Mistral. Helped accelerate two design-partner signings: Sopra Steria and Scaleway."
+   ]},
+  {id:"walead",name:"Walead",place:"Remote",when:"since October 2025",role:"Tech recruiter, part-time freelance. Full-time offer received.",tech:"Activepieces, Gemini, Slack",
+   points:[
+    "15+ interviews a week for tech and sales roles, assessing technical skill, English and motivation.",
+    "Structured hiring recommendations for 20+ senior roles, with compensation up to €160k.",
+    "Built an Activepieces automation: Gemini turns each interview into a templated Slack summary for the manager, saving about 15 minutes of admin per interview."
+   ]},
+  {id:"wad",name:"WAD Capital",place:"Brussels",when:"March 2025, 6 months",role:"Private equity intern. Full-time offer received.",tech:"LBO models, sector research",
+   points:[
+    "Market research on 40+ industries and companies: size, CAGR, EBITDA margins, valuation multiples.",
+    "10+ LBO models for SMEs with €1M to €5M of EBITDA, supporting acquisition strategy.",
+    "Workforce productivity analysis for a security company, with incentive proposals to reduce absenteeism.",
+    "20+ CEO-in-Residence interviews, with structured questions to assess leadership and strategic fit."
+   ]},
+  {id:"tikehau",name:"Tikehau Capital",place:"Paris",when:"July 2024, 6 months",role:"Private equity fund intern",tech:"IRR, TVPI, NAV, waterfall",
+   points:[
+    "Quarterly investor reports on 20 portfolio companies of the €4.5Bn AuM decarbonization fund.",
+    "Cash monitoring and performance analysis (IRR, TVPI, NAV) across funds from €100M to €1Bn.",
+    "Capital call and distribution models for 14 funds, using waterfall distribution methods.",
+    "Contributed to the investment memo for a €30M renewable energy deal."
+   ]}
+ ],
+ edu:[
+  {name:"emlyon business school",when:"2023–2026",line:"MSc in Management, Grande École. Highly selective Strategy career track, strategic management, corporate finance. GPA 4.00/4.00."},
+  {name:"Université de Bordeaux",when:"2018–2022",line:"BSc in Applied Mathematics and Computer Science, and BSc in Psychology: probability, statistics, neuroscience. GPA 3.60/4.00."}
+ ],
+ other:[
+  {k:"Sport",v:"Tennis (12 years, ranked 15/1). 160 km raid in 4 days on the GR20."},
+  {k:"Stage",v:"Contemporary dance (3rd team at the French championships). Clarinet (10 years)."},
+  {k:"Involvement",v:"Capital Initiation (student private equity association, 150+ members), emlyon Oratory and Journalism, emlyon Solidarity, SEO London candidate."},
+  {k:"Learning",v:"Behavioral Economics certification (University of Prague)."},
+  {k:"Languages",v:"French (native), English (C2, TOEFL 105/120), Spanish (B2), Arabic (beginner)."},
+  {k:"Tools",v:"Claude, Gemini, Activepieces, Slite, Linear, Slack, Google Workspace, Microsoft Office."}
+ ]
+}};
+
+/* Palettes : une par section. style = band (Soulages), dab (impressionniste), drip (Pollock), mix */
+const PAL={
+ hero:{style:"band",colors:["#050507","#0b0b10","#17171f","#262833","#3b3e4d","#5c6074"],mouse:["#f3efe6","#c08a2e","#d9482b","#8fb0d9"],accent:"#222"},
+ presage:{style:"dab",colors:["#e8a0a0","#f2b88a","#d9583b","#f6e3c8","#6f8fb8","#c4506a"],accent:"#c9452a"},
+ walead:{style:"dab",colors:["#9fc5c1","#c9a0c7","#f0c987","#e7a6b5","#7e9cc0","#f4efe0"],accent:"#85559a"},
+ wad:{style:"dab",colors:["#6b9ac4","#8fbfa3","#3e6b8f","#d8e2a8","#b9d3e0","#2f4f6f"],accent:"#3e6b8f"},
+ tikehau:{style:"drip",colors:["#101010","#f3efe6","#c08a2e","#b5361f","#7a6a55","#2c4a6e"],accent:"#b5361f"},
+ formation:{style:"band",colors:["#050507","#1a1a22","#2d2f3b","#4b4f61","#7c8196"],accent:"#2d2f3b"},
+ hors:{style:"mix",colors:["#c08a2e"],accent:"#c08a2e"},
+ guide:{style:"drip",colors:["#101010","#c08a2e","#d9482b","#4d6fa5"],accent:"#4d6fa5"}
+};
+
+
+/* ---- Palettes ajustées pour les tableaux ---- */
+PAL.tikehau.colors=["#101010","#c08a2e","#b5361f","#7a6a55","#2c4a6e","#101010"];
+PAL.formation.colors=["#050507","#12121a","#2d2f3b","#4b4f61","#7c8196","#a9afc6"];
+PAL.guide.colors=["#f3efe6","#c08a2e","#d9482b","#8fb0d9"];
+PAL.contact={style:"dab",colors:["#e8a0a0","#f2b88a","#d9583b","#f6e3c8","#c4506a"],accent:"#d9583b"};
+
+/* Tableaux : fond, technique, nombre de touches, proportions */
+const PCFG={
+ presage:{ground:"#f0e2cc",mode:"dab",n:90,ang:[-.3,1.2],len:[40,95],wid:[16,34],bri:9,alpha:.8,aspect:.78},
+ walead:{ground:"#dcd6e6",mode:"dab",n:120,ang:[.6,1],len:[60,130],wid:[8,16],bri:6,alpha:.7,aspect:1.2},
+ wad:{ground:"#cfe0e6",mode:"dab",n:130,ang:[-.12,.12],len:[50,120],wid:[10,24],bri:8,alpha:.75,aspect:1.35},
+ tikehau:{ground:"#cfc6b2",mode:"drip",n:16,aspect:.85},
+ formation:{ground:"#08080b",mode:"band",n:11,aspect:.72},
+ hors:{ground:"#f1ead9",mode:"mix",aspect:1},
+ guide:{ground:"#1d2a3a",mode:"drip",n:14,aspect:.9},
+ contact:{ground:"#f3d9c8",mode:"dab",n:70,ang:[-.4,1.2],len:[40,90],wid:[16,32],bri:9,alpha:.8,aspect:1.1}
+};
+const YEAR={presage:"2026",walead:"2025",wad:"2025",tikehau:"2024"};
+const UI2={
+ fr:{walkHint:"Marche avec ← → ou touche un tableau.",open:"Ouvrir",prompt:"Cliquer ou Entrée pour ouvrir",promptTouch:"Toucher pour ouvrir",close:"Fermer",prev:"← Précédent",next:"Suivant →",nav:"Salles",eduYears:"2018–2026",guide:"Audioguide",contact:"Contact",hors:"Hors cadre",edu:"Formation"},
+ en:{walkHint:"Walk with ← → or tap a painting.",open:"Open",prompt:"Click or press Enter to open",promptTouch:"Tap to open",close:"Close",prev:"← Previous",next:"Next →",nav:"Rooms",eduYears:"2018–2026",guide:"Audio guide",contact:"Contact",hors:"Beyond work",edu:"Education"}
+};
+
+/* ============ PEINTURE (graine fixe : les tableaux ne changent pas d'un chargement à l'autre) ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function brushC(ctx,r,pk,x,y,ang,len,wid,cols,alpha,n){
+  const c=Math.cos(ang),s=Math.sin(ang),nx=-s,ny=c,bend=r(-.12,.12)*len;
+  for(let i=0;i<n;i++){
+    const off=(i/(n-1||1)-.5)*wid,l=len*r(.78,1.05);
+    const sx=x+nx*off-c*l*.5+r(-2,2),sy=y+ny*off-s*l*.5+r(-2,2),ex=sx+c*l,ey=sy+s*l;
+    ctx.strokeStyle=pk(cols);ctx.globalAlpha=alpha*r(.35,1);ctx.lineWidth=r(1,wid/n*2.2+1);
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+ex)/2+nx*bend,(sy+ey)/2+ny*bend,ex,ey);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function dripC(ctx,r,pk,x,y,cols,steps,wmax){
+  const col=pk(cols);let a=r(0,Math.PI*2);const pts=[[x,y]];
+  for(let i=0;i<steps;i++){a+=r(-.7,.7);const st=r(5,16);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);}
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=r(1,wmax);ctx.globalAlpha=.92;
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length-1;i++){ctx.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);}
+  ctx.stroke();
+  const k=(r(3,8))|0;
+  for(let i=0;i<k;i++){const p=pk(pts);ctx.beginPath();ctx.arc(p[0]+r(-22,22),p[1]+r(-22,22),r(1,5),0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+}
+function paintCanvas(cv,key,seed){
+  const c=PCFG[key],ctx=cv.getContext("2d"),rnd=mulberry32(seed);
+  const r=(a,b)=>a+rnd()*(b-a),pk=a=>a[(rnd()*a.length)|0];
+  cv.height=440;cv.width=Math.round(440*c.aspect);
+  const w=cv.width,h=cv.height;
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.fillStyle=c.ground;ctx.fillRect(0,0,w,h);
+  const cols=PAL[key].colors;
+  if(c.mode==="dab"){for(let i=0;i<c.n;i++)brushC(ctx,r,pk,r(-20,w+20),r(-20,h+20),r(c.ang[0],c.ang[1]),r(c.len[0],c.len[1]),r(c.wid[0],c.wid[1]),cols,c.alpha,c.bri);}
+  else if(c.mode==="band"){for(let i=0;i<c.n;i++)brushC(ctx,r,pk,r(0,w),r(0,h),pk([-1.35,-1.15,1.25,.2,-.25,.95]),r(220,560),r(50,120),cols,.5,28);}
+  else if(c.mode==="drip"){for(let i=0;i<c.n;i++)dripC(ctx,r,pk,r(0,w),r(0,h),cols,r(40,120),3.2);}
+  else{
+    for(let i=0;i<45;i++)brushC(ctx,r,pk,r(-20,w+20),r(-20,h+20),r(-.4,1.2),r(40,95),r(16,32),PAL.presage.colors,.8,9);
+    for(let i=0;i<7;i++)dripC(ctx,r,pk,r(0,w),r(0,h),PAL.tikehau.colors,r(40,100),3);
+  }
+}
+
+/* ============ GALERIE ============ */
+const $=s=>document.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarse=matchMedia("(pointer: coarse)").matches;
+const world=$("#world"),charEl=$("#char"),flip=$("#flip"),panel=$("#panel"),promptEl=$("#prompt"),navEl=$("#nav");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en";
+let W=innerWidth,H=innerHeight,S=420,worldW=2000,minX=0,maxX=1000;
+let x=0,target=null,pendingOpen=null,facing=1,camX=0,openIdx=-1,nearIdx=-1,sampleFn=null,introEl=null;
+const keys={l:false,r:false};
+{const st=$("#stage");st.addEventListener("scroll",()=>{st.scrollLeft=0;st.scrollTop=0;});document.addEventListener("scroll",()=>{scrollTo(0,0);},true);}
+let items=[],slots=[];
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+function buildItems(){
+  const d=DATA[lang],u2=UI2[lang];
+  items=[];
+  d.works.forEach(w=>items.push({id:w.id,pal:w.id,kind:"work",title:w.name,sub:YEAR[w.id],w}));
+  items.push({id:"formation",pal:"formation",kind:"edu",title:u2.edu,sub:u2.eduYears});
+  items.push({id:"hors",pal:"hors",kind:"other",title:u2.hors,sub:""});
+  if(sampleFn)items.push({id:"guide",pal:"guide",kind:"guide",title:u2.guide,sub:"IA"});
+  items.push({id:"contact",pal:"contact",kind:"contact",title:u2.contact,sub:""});
+}
+
+function buildWorld(){
+  slots.forEach(s=>s.slot.remove());slots=[];
+  if(introEl)introEl.remove();
+  const d=DATA[lang],u=d.ui,u2=UI2[lang];
+  buildItems();
+  introEl=el("div","intro");
+  introEl.append(el("p","eyebrow",u.eyebrow),el("h1",null,"Julien Fabre"),el("p","tag",u.tagline),el("p","walk",u2.walkHint),el("p","made",u.footer));
+  world.append(introEl);
+  items.forEach((it,i)=>{
+    const slot=el("div","slot"),spot=el("div","spot"),frame=el("button","frame"),cv=document.createElement("canvas"),pl=el("div","plaque");
+    paintCanvas(cv,it.pal,1000+i*77);
+    frame.type="button";frame.setAttribute("aria-label",`${u2.open} : ${it.title}`);
+    frame.append(cv);
+    pl.append(el("b",null,it.title),el("span",null,it.sub));
+    slot.append(spot,frame,pl);world.append(slot);
+    it.banner=cv.toDataURL("image/jpeg",.78);
+    frame.addEventListener("click",()=>{const fx=slots[i].fx;if(Math.abs(x-fx)<S*.3&&openIdx<0)openItem(i);else{target=fx;pendingOpen=i;}});
+    frame.addEventListener("focus",()=>{if(openIdx<0&&Math.abs(x-slots[i].fx)>S*.3){target=slots[i].fx;pendingOpen=null;}});
+    slots.push({slot,spot,frame,pl,fx:0,hpx:0});
+  });
+  navEl.replaceChildren();navEl.setAttribute("aria-label",u2.nav);
+  items.forEach((it,i)=>{const b=el("button");b.type="button";b.title=it.title;b.setAttribute("aria-label",it.title);b.addEventListener("click",()=>{target=slots[i].fx;pendingOpen=null;});navEl.append(b);});
+  layout();
+}
+
+function layout(){
+  W=innerWidth;H=innerHeight;
+  const h=H*.46;let maxW=0;
+  items.forEach((it,i)=>{const w=Math.min(h*PCFG[it.pal].aspect,W*.78);slots[i].w=w;slots[i].hpx=h;maxW=Math.max(maxW,w);});
+  S=Math.max(maxW+140,W*.55);
+  const introW=W*.95;
+  items.forEach((it,i)=>{
+    const s=slots[i];s.fx=introW+S*.5+i*S;
+    s.slot.style.width=s.w+"px";s.slot.style.height=h+"px";s.slot.style.left=(s.fx-s.w/2)+"px";
+  });
+  const lastFx=slots.length?slots[slots.length-1].fx:introW;
+  worldW=lastFx+W*.62+40;world.style.width=worldW+"px";
+  minX=W*.12;maxX=worldW-W*.15;
+  introEl.style.left=(W*.06)+"px";
+  if(!x)x=W*.38;
+  x=clamp(x,minX,maxX);
+}
+
+/* ============ FICHES ============ */
+function sheetFor(i){
+  const it=items[i],d=DATA[lang],u=d.ui,u2=UI2[lang];
+  const sheet=el("div","sheet");sheet.style.setProperty("--acc",PAL[it.pal].accent);
+  const ban=el("div","banner");ban.style.backgroundImage=`url(${it.banner})`;
+  const cl=el("button","close","✕");cl.type="button";cl.setAttribute("aria-label",u2.close);cl.addEventListener("click",closeItem);
+  const b=el("div","body-in");
+  if(it.kind==="work"){
+    const w=it.w;
+    if(it.id==="presage"){const f=el("div","figs");d.figures.forEach(g=>{const q=el("div","fig");q.append(el("b",null,g.n),el("span",null,g.c));f.append(q);});b.append(f);}
+    b.append(el("p","cartel",`${w.name}, ${w.place}\n${w.when}\n${u.tech} : ${w.tech}`));
+    const h2=el("h2",null,w.name);h2.id="panelTitle";b.append(h2,el("p","role",w.role));
+    const ul=el("ul","pts");w.points.forEach(p=>ul.append(el("li",null,p)));b.append(ul);
+  }else if(it.kind==="edu"){
+    const h2=el("h2",null,u.secEdu);h2.id="panelTitle";b.append(h2);
+    const dl=el("dl","kv");
+    d.edu.forEach(e=>{const dd=el("dd");dd.append(el("span","name",e.name),document.createTextNode(e.line));dl.append(el("dt",null,e.when),dd);});
+    b.append(dl);
+  }else if(it.kind==="other"){
+    const h2=el("h2",null,u.secOther);h2.id="panelTitle";b.append(h2);
+    const dl=el("dl","kv");d.other.forEach(o=>dl.append(el("dt",null,o.k),el("dd",null,o.v)));b.append(dl);
+  }else if(it.kind==="guide"){
+    const h2=el("h2",null,u.secGuide);h2.id="panelTitle";b.append(h2,el("p","role",u.guideSub));
+    const form=el("form");
+    const lab=el("label","sr",u.label);lab.htmlFor="guide-q";
+    const inp=el("input");inp.type="text";inp.id="guide-q";inp.placeholder=u.placeholder;inp.autocomplete="off";
+    const go=el("button","go",u.ask);go.type="submit";
+    form.append(lab,inp,go);
+    const chips=el("div","chips");
+    u.chips.forEach(c=>{const bt=el("button",null,c);bt.type="button";bt.addEventListener("click",()=>{inp.value=c;form.requestSubmit();});chips.append(bt);});
+    const ans=el("p","answer");ans.setAttribute("aria-live","polite");
+    form.addEventListener("submit",async ev=>{
+      ev.preventDefault();const q=inp.value.trim();if(!q||!sampleFn)return;
+      go.disabled=true;ans.textContent=u.thinking;
+      try{
+        const res=await sampleFn(`${u.guidePrompt}\n\nFAITS / FACTS:\n${facts()}\n\nQuestion : ${q}`,{modelTier:"quick",cache:false,onText:({text})=>{ans.textContent=text;}});
+        if(res&&res.text)ans.textContent=res.text;
+      }catch(err){const c=err&&err.code;ans.textContent=c==="not_granted"?u.denied:c==="rate_limited"?u.slow:u.fail;}
+      go.disabled=false;
+    });
+    b.append(form,chips,ans);
+  }else{
+    const h2=el("h2",null,u.secContact);h2.id="panelTitle";b.append(h2,el("p","role",u.contactText),el("span","mail",EMAIL));
+    const p=el("p");const a=el("a",null,"linkedin.com/in/julien-fabre-emlyon");a.href=LINKEDIN;a.target="_blank";a.rel="noopener";p.append(a);b.append(p,el("p","made2",u.footer));
+  }
+  const pg=el("div","pager");
+  const pv=el("button",null,u2.prev),nx=el("button",null,u2.next);pv.type="button";nx.type="button";
+  pv.disabled=i===0;nx.disabled=i===items.length-1;
+  pv.style.visibility=i===0?"hidden":"visible";nx.style.visibility=i===items.length-1?"hidden":"visible";
+  pv.addEventListener("click",()=>stepItem(-1));nx.addEventListener("click",()=>stepItem(1));
+  pg.append(pv,nx);b.append(pg);
+  sheet.append(ban,cl,b);
+  return sheet;
+}
+function facts(){
+  const d=DATA[lang],out=[];
+  d.works.forEach(w=>out.push(`${w.name} (${w.place}, ${w.when}), ${w.role}. ${w.points.join(" ")}`));
+  d.edu.forEach(e=>out.push(`${e.name} (${e.when}). ${e.line}`));
+  d.other.forEach(o=>out.push(`${o.k}: ${o.v}`));
+  d.figures.forEach(f=>out.push(`${f.n} ${f.c}`));
+  out.push("Email: "+EMAIL);
+  return out.join("\n");
+}
+function openItem(i){
+  openIdx=i;keys.l=keys.r=false;target=null;pendingOpen=null;
+  panel.replaceChildren(sheetFor(i));panel.hidden=false;
+  const c=panel.querySelector(".close");if(c)c.focus();
+}
+function closeItem(){
+  const i=openIdx;openIdx=-1;panel.hidden=true;panel.replaceChildren();
+  if(i>=0&&slots[i]){const f=slots[i].frame;f.focus({preventScroll:true});}
+}
+function stepItem(d){
+  const j=openIdx+d;if(j<0||j>=items.length)return;
+  x=slots[j].fx;openItem(j);
+}
+panel.addEventListener("click",e=>{if(e.target===panel)closeItem();});
+
+/* ============ COMMANDES ============ */
+addEventListener("keydown",e=>{
+  const tag=(e.target&&e.target.tagName)||"";
+  if(e.key==="Escape"&&openIdx>=0){closeItem();return;}
+  if(tag==="INPUT"||tag==="TEXTAREA")return;
+  if(openIdx>=0){
+    if(e.key==="ArrowRight"&&!e.target.closest?.("form"))stepItem(1);
+    else if(e.key==="ArrowLeft"&&!e.target.closest?.("form"))stepItem(-1);
+    return;
+  }
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="q"){keys.l=true;e.preventDefault();}
+  else if(e.key==="ArrowRight"||e.key==="d"){keys.r=true;e.preventDefault();}
+  else if(e.key==="Enter"&&tag!=="BUTTON"&&nearIdx>=0){openItem(nearIdx);}
+});
+addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="q")keys.l=false;
+  if(e.key==="ArrowRight"||e.key==="d")keys.r=false;
+});
+addEventListener("blur",()=>{keys.l=keys.r=false;});
+function hold(btn,k){
+  const on=e=>{e.preventDefault();keys[k]=true;try{btn.setPointerCapture(e.pointerId);}catch(_){}};
+  const off=()=>{keys[k]=false;};
+  btn.addEventListener("pointerdown",on);btn.addEventListener("pointerup",off);btn.addEventListener("pointercancel",off);btn.addEventListener("lostpointercapture",off);
+}
+hold($("#bl"),"l");hold($("#br"),"r");
+$("#stage").addEventListener("click",e=>{
+  if(openIdx>=0||e.target.closest("button,a,input"))return;
+  target=clamp(camX+e.clientX,minX,maxX);pendingOpen=null;
+});
+promptEl.addEventListener("click",()=>{if(nearIdx>=0&&openIdx<0)openItem(nearIdx);});
+$("#markBtn").addEventListener("click",()=>{if(openIdx>=0)closeItem();target=W*.38;pendingOpen=null;});
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{
+  lang=b.dataset.l;document.documentElement.lang=lang;
+  document.querySelectorAll(".lang button").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.l===lang)));
+  const was=openIdx;
+  buildWorld();
+  if(was>=0){openIdx=-1;openItem(Math.min(was,items.length-1));}
+}));
+let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(layout,120);});
+
+/* ============ BOUCLE ============ */
+let last=performance.now(),lastNear=-2,lastLang="";
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  const sp=Math.max(300,W*.3);let mv=0;
+  if(openIdx<0){
+    const kd=(keys.r?1:0)-(keys.l?1:0);
+    if(kd){x+=kd*sp*dt;target=null;pendingOpen=null;mv=kd;}
+    else if(target!=null){
+      const dd=target-x;
+      if(Math.abs(dd)<=sp*dt){x=target;target=null;if(pendingOpen!=null){const i=pendingOpen;pendingOpen=null;openItem(i);}}
+      else{mv=Math.sign(dd);x+=mv*sp*dt;}
+    }
+    x=clamp(x,minX,maxX);
+  }
+  if(mv)facing=mv;
+  const want=clamp(x-W*.38,0,Math.max(0,worldW-W));
+  camX+=(want-camX)*(reduce?1:Math.min(1,dt*6));
+  world.style.transform=`translate3d(${-camX}px,0,0)`;
+  charEl.style.transform=`translate3d(${x}px,0,0)`;
+  flip.style.setProperty("--dir",facing);
+  charEl.classList.toggle("walking",mv!==0&&!reduce);
+  let best=-1,bd=1e9;
+  for(let i=0;i<slots.length;i++){
+    const s=slots[i],d=Math.abs(x-s.fx);
+    if(d<bd){bd=d;best=i;}
+    const k=Math.exp(-Math.pow(d/(S*.5),2)),sc=.58+.42*k;
+    s.frame.style.transform=`scale(${sc.toFixed(3)})`;
+    s.frame.style.filter=`brightness(${(.55+.45*k).toFixed(3)})`;
+    s.spot.style.opacity=k.toFixed(3);
+    s.pl.style.transform=`translate(-50%,${(-(1-sc)*s.hpx/2).toFixed(1)}px)`;
+    s.pl.style.opacity=(.4+.6*k).toFixed(3);
+  }
+  nearIdx=bd<S*.3?best:-1;
+  const key=nearIdx+"|"+lang+"|"+(openIdx>=0);
+  if(key!==lastLang){
+    lastLang=key;
+    const u2=UI2[lang];
+    if(nearIdx>=0&&openIdx<0){promptEl.hidden=false;promptEl.textContent=(coarse?u2.promptTouch:u2.prompt)+" : "+items[nearIdx].title;}
+    else promptEl.hidden=true;
+  }
+  const act=best>=0&&bd<S*.5?best:-1;
+  if(act!==lastNear){lastNear=act;[...navEl.children].forEach((b,i)=>b.setAttribute("aria-current",String(i===act)));}
+  requestAnimationFrame(loop);
+}
+
+buildWorld();
+camX=clamp(x-W*.38,0,Math.max(0,worldW-W));
+requestAnimationFrame(loop);
+
+/* Audioguide : s'ajoute à la galerie seulement si la page peut interroger Claude */
+Promise.resolve(window.claude&&window.claude.use?window.claude.use("sample"):null).then(s=>{
+  if(typeof s==="function"){sampleFn=s;const was=openIdx;buildWorld();if(was>=0){openIdx=-1;openItem(Math.min(was,items.length-1));}}
+}).catch(()=>{});
+</script>
+</body>
+</html>
