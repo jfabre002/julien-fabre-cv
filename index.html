@@ -60,6 +60,9 @@ button{font:inherit;color:inherit}
 .top{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:12px clamp(16px,3vw,32px);color:#fff;mix-blend-mode:difference;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 .top>*{pointer-events:auto}
 .top .mark{background:none;border:0;padding:8px 0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
+.hr{display:flex;align-items:center;gap:14px}
+.cvl{color:inherit;text-decoration:none;padding:8px 10px;border:1px solid currentColor;opacity:.85;letter-spacing:inherit}
+.cvl:hover,.cvl:focus-visible{opacity:1;outline:none}
 .lang{display:flex;gap:2px}
 .lang button{background:none;border:0;letter-spacing:inherit;padding:8px 10px;cursor:pointer;opacity:.55}
 .lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -170,10 +173,11 @@ canvas.banner{display:block;width:100%;height:120px}
 </div>
 <header class="top">
   <button type="button" class="mark" id="markBtn">J. Fabre</button>
+  <div class="hr"><a class="cvl" href="Julien-Fabre-CV.pdf" target="_blank" rel="noopener">CV · PDF</a>
   <div class="lang" role="group" aria-label="Langue / Language">
     <button type="button" data-l="fr" aria-pressed="false">FR</button>
     <button type="button" data-l="en" aria-pressed="true">EN</button>
-  </div>
+  </div></div>
 </header>
 <button type="button" class="arrow l" id="bl" aria-label="Marcher vers la gauche / Walk left">&#9664;</button>
 <button type="button" class="arrow r" id="br" aria-label="Marcher vers la droite / Walk right">&#9654;</button>
@@ -194,7 +198,7 @@ const LINKEDIN="https://www.linkedin.com/in/julien-fabre-emlyon/";
 const DATA={
 fr:{
  ui:{
-  eyebrow:"Chief of Staff · Paris",
+  eyebrow:"Founder's Associate · Chief of Staff · Paris",
   tagline:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA.",
   hint:"Bouge la souris pour peindre. Fais défiler : le tableau se remplit.",
   hintTouch:"Touche l'écran et fais défiler : le tableau se remplit.",
@@ -248,8 +252,9 @@ fr:{
    ]}
  ],
  edu:[
-  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École. Cours : management stratégique, finance d'entreprise, marchés financiers, comptabilité. GPA 4,00/4,00."},
-  {"name": "Université de Bordeaux", "when": "2018–2022", "line": "Licence de psychologie (mention Assez Bien, 2021–2022) et licence de mathématiques et informatique (mention Bien, 2018–2021). Cours : probabilités, statistiques, analyse, algèbre, programmation, neurosciences, psychologie cognitive, économie comportementale. GPA 3,33/4,00."}
+  {"name": "emlyon business school", "when": "2023–2026", "line": "Master in Management, Grande École (4e meilleure école de commerce française). Parcours Strategy très sélectif. Cours : management stratégique, finance d'entreprise, marchés financiers, comptabilité. GPA 4,00/4,00."},
+  {"name": "Licence de mathématiques et informatique appliquées", "when": "2018–2021", "line": "Université de Bordeaux, mention Bien. Cours : probabilités, statistiques, analyse, algèbre, programmation, neurosciences. GPA 3,60/4,00."},
+  {"name": "Licence de psychologie sociale", "when": "2021–2022", "line": "Université de Bordeaux, mention Assez Bien. Cours : neurosciences, psychologie sociale et cognitive, économie comportementale."}
  ],
  xp:[{"name": "Lemonway", "place": "Paris", "when": "2022–2023, 9 mois", "role": "Stage KYC/AML", "points": ["Évaluations de risque pour 216 clients entreprises dans 29 pays, selon les cadres LCB-FT et ACPR.", "Optimisation des procédures d'intégration KYB/KYC (checklist et SOPs) pour des partenaires de 29 pays.", "Formation de 3 nouveaux collègues et soutien de 25 analystes back-office, avec réunions hebdomadaires et présentations des mises à jour ACPR.", "Pilotage d'un projet d'analyse de données de 2 mois : +10 % de précision pour un logiciel de vérification d'identité."]}, {"name": "Restauration et hôtellerie", "place": "Saint-Tropez, Bordeaux", "when": "2019–2022, plus de 3 ans", "role": "Chef de rang et barman", "points": ["Byblos Palace, Saint-Tropez (2022, 3 mois) : supervision et coordination du service dans un palace 5 étoiles (33 M€ de chiffre d'affaires en 2022), bar en journée et restaurant d'Alain Ducasse.", "Ragazzi da Peppone, Bordeaux (2019–2022, temps partiel) : chef de rang sur un carré (400 couverts en période estivale), réalisation des cocktails et gestion du bar."]}, {"name": "Ascoergo", "place": "Bordeaux", "when": "2019–2020, 1 an", "role": "Responsable communication, association étudiante de sciences cognitives et d'ergonomie", "points": ["Organisation de la 19e édition du forum des sciences cognitives (10k spectateurs, 22k vues sur YouTube).", "Articles, newsletters et visuels de vulgarisation scientifique ; conférences et hackathons avec des professionnels."]}],
  langs:[{"n": "Français", "l": "Langue maternelle", "p": 100, "d": ""}, {"n": "Anglais", "l": "C1–C2", "p": 92, "d": "TOEFL 105/120"}, {"n": "Espagnol", "l": "B2", "p": 62, "d": "DELE B2"}, {"n": "Arabe", "l": "Débutant", "p": 20, "d": ""}],
@@ -263,7 +268,7 @@ fr:{
 },
 en:{
  ui:{
-  eyebrow:"Chief of Staff · Paris",
+  eyebrow:"Founder's Associate · Chief of Staff · Paris",
   tagline:"I build what moves a startup forward: the raise, operations, AI agents.",
   hint:"Move the mouse to paint. Scroll to fill the canvas.",
   hintTouch:"Touch the screen and scroll to fill the canvas.",
@@ -317,8 +322,9 @@ en:{
    ]}
  ],
  edu:[
-  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École. Courses: strategic management, corporate finance, financial markets, accounting. GPA 4.00/4.00."},
-  {"name": "Université de Bordeaux", "when": "2018–2022", "line": "BSc in Psychology (Honors, 2021–2022) and BSc in Applied Mathematics and Computer Science (Honors, 2018–2021). Courses: probability, statistics, analysis, algebra, programming, neuroscience, behavioral and cognitive psychology, behavioral economics. GPA 3.33/4.00."}
+  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École (4th best French business school). Highly selective Career Track in Strategy. Courses: strategic management, corporate finance, financial markets, accounting. GPA 4.00/4.00."},
+  {"name": "BSc in Applied Mathematics and Computer Science", "when": "2018–2021", "line": "Université de Bordeaux, Honors. Courses: probability, statistics, analysis, algebra, programming, neuroscience. GPA 3.60/4.00."},
+  {"name": "BSc in Social Psychology", "when": "2021–2022", "line": "Université de Bordeaux, Honors. Courses: neuroscience, social and cognitive psychology, behavioral economics."}
  ],
  xp:[{"name": "Lemonway", "place": "Paris", "when": "2022–2023, 9 months", "role": "KYC/AML intern", "points": ["Strategic risk assessments for 216 corporate clients across 29 countries, under LCB-FT and ACPR frameworks.", "Optimised KYB/KYC onboarding procedures (checklist and SOPs), integrating partners from 29 countries.", "Trained 3 new colleagues and supported 25 back-office analysts through weekly meetings and ACPR-update presentations.", "Led a 2-month data analysis project that improved the accuracy of an identity verification software by 10%."]}, {"name": "Restaurants and hospitality", "place": "Saint-Tropez, Bordeaux", "when": "2019–2022, 3+ years", "role": "Head waiter and bartender", "points": ["Byblos Palace, Saint-Tropez (2022, 3 months): supervised and coordinated service in a 5-star palace hotel (€33M revenue in 2022), daytime bar and Alain Ducasse restaurant.", "Ragazzi da Peppone, Bordeaux (2019–2022, part-time): head waiter on a section (400 covers in summer season), ran the cocktails and bar."]}, {"name": "Ascoergo", "place": "Bordeaux", "when": "2019–2020, 1 year", "role": "Communications lead, cognitive science and ergonomics student association", "points": ["Organised the 19th cognitive science forum (10k attendees, 22k YouTube views).", "Articles, newsletters and science-popularisation visuals; conferences and hackathons with professionals."]}],
  langs:[{"n": "French", "l": "Native", "p": 100, "d": ""}, {"n": "English", "l": "C1–C2", "p": 92, "d": "TOEFL 105/120"}, {"n": "Spanish", "l": "B2", "p": 62, "d": "DELE B2"}, {"n": "Arabic", "l": "Beginner", "p": 20, "d": ""}],

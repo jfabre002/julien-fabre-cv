@@ -47,6 +47,8 @@ body{background:radial-gradient(ellipse at 50% 45%,#0d1130 0%,#070a1c 45%,#03040
 .ln{font:inherit;font-size:.82rem;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:6px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .ln i{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block}
 .ln:hover,.ln:focus-visible{border-color:var(--c);outline:none}
+.ln.st{cursor:default;opacity:.7;background:none}.ln.st:hover{border-color:var(--line)}
+a.btn{text-decoration:none;display:inline-block}
 .figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
 .fig{border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.03)}
 .fig b{display:block;font-size:1.5rem;color:var(--gold);font-weight:600}
@@ -82,6 +84,7 @@ body.sel .tr{right:calc(min(440px,92vw) + 18px)}
 
 <div class="hud tl"><span class="sub" id="eyebrow"></span><h1>Julien Fabre</h1></div>
 <div class="hud tr">
+  <a class="btn" id="cvbtn" href="../Julien-Fabre-CV.pdf" target="_blank" rel="noopener">CV · PDF</a>
   <button class="btn" id="tour" type="button" aria-pressed="false"></button>
   <button class="btn" id="reset" type="button"></button>
   <button class="btn" id="lang" type="button"></button>
@@ -101,7 +104,7 @@ const LINKEDIN="https://www.linkedin.com/in/julien-fabre-emlyon/";
 const DATA={
 fr:{
  ui:{
-  eyebrow:"Chief of Staff · Paris",
+  eyebrow:"Founder's Associate · Chief of Staff · Paris",
   tagline:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA.",
   hint:"Bouge la souris pour peindre. Fais défiler : le tableau se remplit.",
   hintTouch:"Touche l'écran et fais défiler : le tableau se remplit.",
@@ -155,8 +158,9 @@ fr:{
    ]}
  ],
  edu:[
-  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École. Cours : management stratégique, finance d'entreprise, marchés financiers, comptabilité. GPA 4,00/4,00."},
-  {"name": "Université de Bordeaux", "when": "2018–2022", "line": "Licence de psychologie (mention Assez Bien, 2021–2022) et licence de mathématiques et informatique (mention Bien, 2018–2021). Cours : probabilités, statistiques, analyse, algèbre, programmation, neurosciences, psychologie cognitive, économie comportementale. GPA 3,33/4,00."}
+  {"name": "emlyon business school", "when": "2023–2026", "line": "Master in Management, Grande École (4e meilleure école de commerce française). Parcours Strategy très sélectif. Cours : management stratégique, finance d'entreprise, marchés financiers, comptabilité. GPA 4,00/4,00."},
+  {"name": "Licence de mathématiques et informatique appliquées", "when": "2018–2021", "line": "Université de Bordeaux, mention Bien. Cours : probabilités, statistiques, analyse, algèbre, programmation, neurosciences. GPA 3,60/4,00."},
+  {"name": "Licence de psychologie sociale", "when": "2021–2022", "line": "Université de Bordeaux, mention Assez Bien. Cours : neurosciences, psychologie sociale et cognitive, économie comportementale."}
  ],
  xp:[{"name": "Lemonway", "place": "Paris", "when": "2022–2023, 9 mois", "role": "Stage KYC/AML", "points": ["Évaluations de risque pour 216 clients entreprises dans 29 pays, selon les cadres LCB-FT et ACPR.", "Optimisation des procédures d'intégration KYB/KYC (checklist et SOPs) pour des partenaires de 29 pays.", "Formation de 3 nouveaux collègues et soutien de 25 analystes back-office, avec réunions hebdomadaires et présentations des mises à jour ACPR.", "Pilotage d'un projet d'analyse de données de 2 mois : +10 % de précision pour un logiciel de vérification d'identité."]}, {"name": "Restauration et hôtellerie", "place": "Saint-Tropez, Bordeaux", "when": "2019–2022, plus de 3 ans", "role": "Chef de rang et barman", "points": ["Byblos Palace, Saint-Tropez (2022, 3 mois) : supervision et coordination du service dans un palace 5 étoiles (33 M€ de chiffre d'affaires en 2022), bar en journée et restaurant d'Alain Ducasse.", "Ragazzi da Peppone, Bordeaux (2019–2022, temps partiel) : chef de rang sur un carré (400 couverts en période estivale), réalisation des cocktails et gestion du bar."]}, {"name": "Ascoergo", "place": "Bordeaux", "when": "2019–2020, 1 an", "role": "Responsable communication, association étudiante de sciences cognitives et d'ergonomie", "points": ["Organisation de la 19e édition du forum des sciences cognitives (10k spectateurs, 22k vues sur YouTube).", "Articles, newsletters et visuels de vulgarisation scientifique ; conférences et hackathons avec des professionnels."]}],
  langs:[{"n": "Français", "l": "Langue maternelle", "p": 100, "d": ""}, {"n": "Anglais", "l": "C1–C2", "p": 92, "d": "TOEFL 105/120"}, {"n": "Espagnol", "l": "B2", "p": 62, "d": "DELE B2"}, {"n": "Arabe", "l": "Débutant", "p": 20, "d": ""}],
@@ -170,7 +174,7 @@ fr:{
 },
 en:{
  ui:{
-  eyebrow:"Chief of Staff · Paris",
+  eyebrow:"Founder's Associate · Chief of Staff · Paris",
   tagline:"I build what moves a startup forward: the raise, operations, AI agents.",
   hint:"Move the mouse to paint. Scroll to fill the canvas.",
   hintTouch:"Touch the screen and scroll to fill the canvas.",
@@ -224,8 +228,9 @@ en:{
    ]}
  ],
  edu:[
-  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École. Courses: strategic management, corporate finance, financial markets, accounting. GPA 4.00/4.00."},
-  {"name": "Université de Bordeaux", "when": "2018–2022", "line": "BSc in Psychology (Honors, 2021–2022) and BSc in Applied Mathematics and Computer Science (Honors, 2018–2021). Courses: probability, statistics, analysis, algebra, programming, neuroscience, behavioral and cognitive psychology, behavioral economics. GPA 3.33/4.00."}
+  {"name": "emlyon business school", "when": "2023–2026", "line": "MSc in Management, Grande École (4th best French business school). Highly selective Career Track in Strategy. Courses: strategic management, corporate finance, financial markets, accounting. GPA 4.00/4.00."},
+  {"name": "BSc in Applied Mathematics and Computer Science", "when": "2018–2021", "line": "Université de Bordeaux, Honors. Courses: probability, statistics, analysis, algebra, programming, neuroscience. GPA 3.60/4.00."},
+  {"name": "BSc in Social Psychology", "when": "2021–2022", "line": "Université de Bordeaux, Honors. Courses: neuroscience, social and cognitive psychology, behavioral economics."}
  ],
  xp:[{"name": "Lemonway", "place": "Paris", "when": "2022–2023, 9 months", "role": "KYC/AML intern", "points": ["Strategic risk assessments for 216 corporate clients across 29 countries, under LCB-FT and ACPR frameworks.", "Optimised KYB/KYC onboarding procedures (checklist and SOPs), integrating partners from 29 countries.", "Trained 3 new colleagues and supported 25 back-office analysts through weekly meetings and ACPR-update presentations.", "Led a 2-month data analysis project that improved the accuracy of an identity verification software by 10%."]}, {"name": "Restaurants and hospitality", "place": "Saint-Tropez, Bordeaux", "when": "2019–2022, 3+ years", "role": "Head waiter and bartender", "points": ["Byblos Palace, Saint-Tropez (2022, 3 months): supervised and coordinated service in a 5-star palace hotel (€33M revenue in 2022), daytime bar and Alain Ducasse restaurant.", "Ragazzi da Peppone, Bordeaux (2019–2022, part-time): head waiter on a section (400 covers in summer season), ran the cocktails and bar."]}, {"name": "Ascoergo", "place": "Bordeaux", "when": "2019–2020, 1 year", "role": "Communications lead, cognitive science and ergonomics student association", "points": ["Organised the 19th cognitive science forum (10k attendees, 22k YouTube views).", "Articles, newsletters and science-popularisation visuals; conferences and hackathons with professionals."]}],
  langs:[{"n": "French", "l": "Native", "p": 100, "d": ""}, {"n": "English", "l": "C1–C2", "p": 92, "d": "TOEFL 105/120"}, {"n": "Spanish", "l": "B2", "p": 62, "d": "DELE B2"}, {"n": "Arabic", "l": "Beginner", "p": 20, "d": ""}],
@@ -258,87 +263,88 @@ const PAL={
 /* Pour ajouter un nœud : une ligne dans NODES (id, cat, couleur, liens). Les textes FR/EN sont dans TXT. */
 const COL={core:"#ffd27a",presage:"#ff6a4d",walead:"#4dd6ff",wad:"#8d8cff",tikehau:"#3ee6a8",skill:"#c3d2ff",edu:"#f0a8ff",life:"#ffb36b",contact:"#ffffff",lang:"#c8ff6a",xp:"#e6d3a3"};
 const NODES=[
- {id:"core",cat:"core",col:COL.core,r:15,links:["presage","walead","wad","tikehau","emlyon","bordeaux","sport","scene","asso","contact","lang","xp"]},
+ {id:"core",cat:"core",col:COL.core,r:15,links:["presage","walead","wad","tikehau","emlyon","math","psy","sport","scene","asso","contact","lang","xp"]},
  {id:"presage",cat:"exp",col:COL.presage,r:12,w:0,links:["s_raise","s_pitch","s_ai","s_auto","s_ops","s_events"]},
  {id:"walead",cat:"exp",col:COL.walead,r:11,w:1,links:["s_recruit","s_ai","s_auto"]},
  {id:"wad",cat:"exp",col:COL.wad,r:11,w:2,links:["s_lbo","s_research","s_pe"]},
  {id:"tikehau",cat:"exp",col:COL.tikehau,r:11,w:3,links:["s_report","s_fund","s_pe"]},
- {id:"emlyon",cat:"edu",col:COL.edu,r:9,e:0,links:["s_quant","s_lbo","s_pe"]},
- {id:"bordeaux",cat:"edu",col:COL.edu,r:9,e:1,links:["s_quant","s_psy"]},
+ {id:"emlyon",cat:"edu",col:COL.edu,r:9,e:0,links:["s_lbo","s_pe"]},
+ {id:"math",cat:"edu",col:COL.edu,r:8,e:1,links:["s_quant"]},
+ {id:"psy",cat:"edu",col:COL.edu,r:8,e:2,links:["s_psy"]},
  {id:"sport",cat:"life",col:COL.life,r:8,o:0,links:[]},
  {id:"scene",cat:"life",col:COL.life,r:8,o:1,links:[]},
  {id:"asso",cat:"life",col:COL.life,r:8,o:2,links:["s_pitch","s_pe"]},
  {id:"xp",cat:"exp",col:COL.xp,r:10,xp:true,links:["s_comp","s_hosp"]},
  {id:"lang",cat:"lang",col:COL.lang,r:11,hub:true,links:["l_fr","l_en","l_es","l_ar"]},
- {id:"l_fr",cat:"lang",col:COL.lang,r:6.5,li:0,links:[]},{id:"l_en",cat:"lang",col:COL.lang,r:7.5,li:1,links:[]},
- {id:"l_es",cat:"lang",col:COL.lang,r:6.5,li:2,links:[]},{id:"l_ar",cat:"lang",col:COL.lang,r:5.5,li:3,links:[]},
+ {id:"l_fr",cat:"lang",lab:true,col:COL.lang,r:6.5,li:0,links:[]},{id:"l_en",cat:"lang",lab:true,col:COL.lang,r:7.5,li:1,links:[]},
+ {id:"l_es",cat:"lang",lab:true,col:COL.lang,r:6.5,li:2,links:[]},{id:"l_ar",cat:"lang",lab:true,col:COL.lang,r:5.5,li:3,links:[]},
  {id:"contact",cat:"contact",col:COL.contact,r:9,links:[]},
  {id:"s_raise",cat:"skill"},{id:"s_pitch",cat:"skill"},{id:"s_ai",cat:"skill"},{id:"s_auto",cat:"skill"},
  {id:"s_ops",cat:"skill"},{id:"s_events",cat:"skill"},{id:"s_recruit",cat:"skill"},{id:"s_lbo",cat:"skill"},
  {id:"s_research",cat:"skill"},{id:"s_pe",cat:"skill"},{id:"s_report",cat:"skill"},{id:"s_fund",cat:"skill"},
  {id:"s_quant",cat:"skill"},{id:"s_psy",cat:"skill"},{id:"s_comp",cat:"skill"},{id:"s_hosp",cat:"skill"}
 ];
-NODES.forEach(n=>{if(n.cat==="skill"){n.col=COL.skill;n.r=5.5;n.links=n.links||[];}});
+NODES.forEach(n=>{if(n.cat==="skill"){n.col=COL.skill;n.r=4;n.lab=true;n.links=n.links||[];}});
 
 const TXT={
 fr:{
- title:"Constellation",eyebrow:"Chief of Staff · Paris",tour:"Visite guidée",stop:"Arrêter",reset:"Recentrer",lang:"EN",
+ title:"Constellation",eyebrow:"Founder's Associate · Chief of Staff · Paris",tour:"Visite guidée",stop:"Arrêter",reset:"Recentrer",lang:"EN",
  hint:"Glisse pour tourner · molette pour zoomer · clique un nœud",hintT:"Glisse pour tourner · pince pour zoomer · touche un nœud",
  cats:{exp:"Expériences",skill:"Compétences",edu:"Formation",life:"Hors cadre",lang:"Langues"},
  catOne:{lang:"Langue",core:"Profil",exp:"Expérience",skill:"Compétence",edu:"Formation",life:"Hors cadre",contact:"Contact"},
  linked:"Relié à",close:"Fermer",nodes:"Nœuds",links:"Liens",focus:"Focus",
  contactH:"Parlons-en",contactP:"Pour échanger sur un rôle de Chief of Staff ou de Founder's Associate :",copy:"Copier l'e-mail",copied:"Copié",
  mailNote:"Le lien ouvre ton application de messagerie ; l'adresse est aussi copiable.",
- langH:"Langues",xpName:"Autres expériences",coreH:"Julien Fabre",coreP:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA. Chaque point lumineux est une expérience, une compétence ou un centre d'intérêt ; chaque trait montre ce qui les relie.",
- boot:["> initialisation du graphe…","> chargement du parcours : 5 expériences, 2 formations, 4 langues","> calcul des liens…","> prêt."],
+ core:{h:["Qui je suis","Ce que je cherche","Ce que je fais","Ce que j'aime","Hors du travail"],p:["Étudiant en master à emlyon business school et stagiaire Chief of Staff chez Presage, à Paris. Parcours en private equity (Tikehau Capital, WAD Capital), en recrutement tech (Walead) et en opérations assistées par l'IA.","Un poste de Founder's Associate ou de Chief of Staff junior.","Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA.","Un rôle transversal, proche des fondateurs, où je peux passer de la stratégie et de la levée de fonds aux opérations : construire et améliorer les processus, et utiliser les outils IA pour faciliter le travail de l'équipe.","L'art (impressionnisme et abstrait), le tennis, la danse contemporaine, la clarinette, le GR20."]},langH:"Langues",xpName:"Autres expériences",coreH:"Julien Fabre",coreP:"Je construis ce qui fait avancer une startup : la levée, les opérations, les agents IA. Chaque point lumineux est une expérience, une compétence ou un centre d'intérêt ; chaque trait montre ce qui les relie.",
+ boot:["> initialisation du graphe…","> chargement du parcours : 5 expériences, 3 formations, 4 langues","> calcul des liens…","> prêt."],
  contactT:"Contact",
  N:{
-  s_raise:["Levée de fonds","Mémo Seed rédigé de bout en bout, pipeline de 80+ VC piloté pour le roadshow du CEO : 80 % de l'objectif du tour sécurisé."],
-  s_pitch:["Pitch et prise de parole","Pitch devant 3 fonds européens à un LP Summit à Bruxelles, seul non-fondateur parmi 11 intervenants. Engagé aussi dans emlyon Oratory and Journalism."],
+  s_raise:["Levée de fonds · 80 % du Seed","Mémo Seed rédigé de bout en bout, pipeline de 80+ VC piloté pour le roadshow du CEO : 80 % de l'objectif du tour sécurisé."],
+  s_pitch:["Pitch · LP Summit Bruxelles","Pitch devant 3 fonds européens à un LP Summit à Bruxelles, seul non-fondateur parmi 11 intervenants. Engagé aussi dans emlyon Oratory and Journalism."],
   s_ai:["Agents IA","Chez Presage, un agent planifié rédige des commentaires de marché dans la voix du CEO, sous règles versionnées et relecture humaine (volume ×3). Chez Walead, Gemini transcrit chaque entretien en résumé standardisé."],
-  s_auto:["Automatisation","Briefing de veille concurrentielle automatique deux fois par semaine (~1 h gagnée par personne et par jour) et flux Activepieces (~15 min économisées par entretien)."],
-  s_ops:["Opérations et SOPs","Socle opérationnel créé de zéro : base de SOPs vivantes, outils (Slite, Linear, Slack) et workflows IA avec Claude."],
-  s_events:["Événements et partenariats","Dîner privé d'environ 50 invités (budget 10 k€) avec des VC et des dirigeants d'Apple, Nvidia, OpenAI et Mistral. Deux signatures de design partners accélérées : Sopra Steria et Scaleway."],
-  s_recruit:["Recrutement tech","15+ entretiens par semaine pour des postes tech et sales ; recommandations structurées pour 20+ postes seniors, jusqu'à 160 k€ de rémunération."],
-  s_lbo:["Modélisation LBO","10+ modèles LBO pour des PME de 1 à 5 M€ d'EBITDA, au service de la stratégie d'acquisition."],
-  s_research:["Études de marché","40+ secteurs et sociétés : taille, TCAC, marges d'EBITDA, multiples de valorisation."],
+  s_auto:["Automatisation · ~1 h/jour gagnée","Briefing de veille concurrentielle automatique deux fois par semaine (~1 h gagnée par personne et par jour) et flux Activepieces (~15 min économisées par entretien)."],
+  s_ops:["Ops et SOPs de zéro","Socle opérationnel créé de zéro : base de SOPs vivantes, outils (Slite, Linear, Slack) et workflows IA avec Claude."],
+  s_events:["Événements · dîner VC de 50 invités","Dîner privé d'environ 50 invités (budget 10 k€) avec des VC et des dirigeants d'Apple, Nvidia, OpenAI et Mistral. Deux signatures de design partners accélérées : Sopra Steria et Scaleway."],
+  s_recruit:["Recrutement tech · 20+ postes seniors","15+ entretiens par semaine pour des postes tech et sales ; recommandations structurées pour 20+ postes seniors, jusqu'à 160 k€ de rémunération."],
+  s_lbo:["Modélisation LBO · 10+ modèles","10+ modèles LBO pour des PME de 1 à 5 M€ d'EBITDA, au service de la stratégie d'acquisition."],
+  s_research:["Études de marché · 40+ secteurs","40+ secteurs et sociétés : taille, TCAC, marges d'EBITDA, multiples de valorisation."],
   s_pe:["Private equity","Deux stages en private equity (Tikehau Capital à Paris, WAD Capital à Bruxelles), avec une offre de poste à temps plein reçue chez WAD. Capital Initiation, association étudiante de PE de 150+ membres."],
-  s_report:["Reporting investisseurs","Rapports trimestriels aux investisseurs sur 20 sociétés du fonds de décarbonation de 4,5 Md€ d'encours."],
-  s_fund:["Analyse de fonds","IRR, TVPI, NAV sur des fonds de 100 M€ à 1 Md€ ; modèles d'appels de fonds et de distributions sur 14 fonds, avec cascade (waterfall)."],
+  s_report:["Reporting investisseurs · 20 sociétés","Rapports trimestriels aux investisseurs sur 20 sociétés du fonds de décarbonation de 4,5 Md€ d'encours."],
+  s_fund:["Analyse de fonds · 14 fonds","IRR, TVPI, NAV sur des fonds de 100 M€ à 1 Md€ ; modèles d'appels de fonds et de distributions sur 14 fonds, avec cascade (waterfall)."],
   s_quant:["Esprit quantitatif","Licence de mathématiques appliquées et informatique (probabilités, statistiques) puis GPA 4,00/4,00 à emlyon."],
   s_psy:["Psychologie et comportement","Licence de psychologie (neurosciences) et certification en économie comportementale (Université de Prague)."],
-  s_comp:["Conformité et risque","KYC/AML chez Lemonway : évaluations de risque pour 216 clients entreprises dans 29 pays (cadres LCB-FT et ACPR), procédures KYB/KYC, formation de 3 collègues et soutien de 25 analystes, +10 % de précision sur un logiciel de vérification d'identité."],
-  s_hosp:["Service et sang-froid","Plus de 3 ans en restauration et dans un palace 5 étoiles à Saint-Tropez : coordination d'équipe, service à fort volume (400 couverts en saison)."]
+  s_comp:["Conformité · KYC/AML","KYC/AML chez Lemonway : évaluations de risque pour 216 clients entreprises dans 29 pays (cadres LCB-FT et ACPR), procédures KYB/KYC, formation de 3 collègues et soutien de 25 analystes, +10 % de précision sur un logiciel de vérification d'identité."],
+  s_hosp:["Service sous pression","Plus de 3 ans en restauration et dans un palace 5 étoiles à Saint-Tropez : coordination d'équipe, service à fort volume (400 couverts en saison)."]
  },
  life:["Sport","Scène","Engagements"]
 },
 en:{
- title:"Constellation",eyebrow:"Chief of Staff · Paris",tour:"Guided tour",stop:"Stop",reset:"Recenter",lang:"FR",
+ title:"Constellation",eyebrow:"Founder's Associate · Chief of Staff · Paris",tour:"Guided tour",stop:"Stop",reset:"Recenter",lang:"FR",
  hint:"Drag to orbit · scroll to zoom · click a node",hintT:"Drag to orbit · pinch to zoom · tap a node",
  cats:{exp:"Experience",skill:"Skills",edu:"Education",life:"Beyond work",lang:"Languages"},
  catOne:{lang:"Language",core:"Profile",exp:"Experience",skill:"Skill",edu:"Education",life:"Beyond work",contact:"Contact"},
  linked:"Connected to",close:"Close",nodes:"Nodes",links:"Links",focus:"Focus",
  contactH:"Let's talk",contactP:"To talk about a Chief of Staff or Founder's Associate role:",copy:"Copy email",copied:"Copied",
  mailNote:"The link opens your mail app; the address can also be copied.",
- langH:"Languages",xpName:"Earlier experience",coreH:"Julien Fabre",coreP:"I build what moves a startup forward: the raise, operations, AI agents. Each point of light is an experience, a skill or an interest; each line shows what connects them.",
- boot:["> initialising graph…","> loading career: 5 experiences, 2 degrees, 4 languages","> computing links…","> ready."],
+ core:{h:["Who I am","What I'm looking for","What I do","What I like","Outside work"],p:["Master's student at emlyon business school and Chief of Staff intern at Presage, in Paris. Background in private equity (Tikehau Capital, WAD Capital), tech recruiting (Walead) and AI-powered operations.","A Founder's Associate or junior Chief of Staff role.","I build what moves a startup forward: the raise, operations, AI agents.","A cross-functional role close to the founders, where I can switch between strategy and fundraising on one side, and operations on the other: building and improving operating processes, and using AI tools to make the team's work easier.","Art (impressionism and abstract), tennis, contemporary dance, clarinet, the GR20."]},langH:"Languages",xpName:"Earlier experience",coreH:"Julien Fabre",coreP:"I build what moves a startup forward: the raise, operations, AI agents. Each point of light is an experience, a skill or an interest; each line shows what connects them.",
+ boot:["> initialising graph…","> loading career: 5 experiences, 3 degrees, 4 languages","> computing links…","> ready."],
  contactT:"Contact",
  N:{
-  s_raise:["Fundraising","Wrote the Seed memo end to end and ran an 80+ VC pipeline for the CEO's roadshow: 80% of the round's target secured."],
-  s_pitch:["Pitching and public speaking","Pitched to 3 European funds at an LP Summit in Brussels, the only non-founder among 11 presenters. Also active in emlyon Oratory and Journalism."],
+  s_raise:["Fundraising · 80% of the Seed","Wrote the Seed memo end to end and ran an 80+ VC pipeline for the CEO's roadshow: 80% of the round's target secured."],
+  s_pitch:["Pitching · LP Summit Brussels","Pitched to 3 European funds at an LP Summit in Brussels, the only non-founder among 11 presenters. Also active in emlyon Oratory and Journalism."],
   s_ai:["AI agents","At Presage, a scheduled agent drafts market commentary in the CEO's voice under versioned rules and human review (3× the volume). At Walead, Gemini turns every interview into a standardised summary."],
-  s_auto:["Automation","Automated competitive-intelligence brief twice a week (~1 h saved per person per day) and Activepieces flows (~15 min saved per interview)."],
-  s_ops:["Operations and SOPs","Built the operating backbone from scratch: living SOPs, tooling (Slite, Linear, Slack) and AI workflows with Claude."],
-  s_events:["Events and partnerships","Private dinner for about 50 guests (10 k€ budget) with VCs and leaders from Apple, Nvidia, OpenAI and Mistral. Accelerated two design-partner signatures: Sopra Steria and Scaleway."],
-  s_recruit:["Tech recruiting","15+ interviews a week for tech and sales roles; structured recommendations for 20+ senior roles, up to 160 k€ in pay."],
-  s_lbo:["LBO modelling","10+ LBO models for SMEs with 1 to 5 M€ of EBITDA, supporting the acquisition strategy."],
-  s_research:["Market research","40+ sectors and companies: size, CAGR, EBITDA margins, valuation multiples."],
+  s_auto:["Automation · ~1 h/day saved","Automated competitive-intelligence brief twice a week (~1 h saved per person per day) and Activepieces flows (~15 min saved per interview)."],
+  s_ops:["Ops and SOPs from scratch","Built the operating backbone from scratch: living SOPs, tooling (Slite, Linear, Slack) and AI workflows with Claude."],
+  s_events:["Events · 50-guest VC dinner","Private dinner for about 50 guests (10 k€ budget) with VCs and leaders from Apple, Nvidia, OpenAI and Mistral. Accelerated two design-partner signatures: Sopra Steria and Scaleway."],
+  s_recruit:["Tech recruiting · 20+ senior roles","15+ interviews a week for tech and sales roles; structured recommendations for 20+ senior roles, up to 160 k€ in pay."],
+  s_lbo:["LBO modelling · 10+ models","10+ LBO models for SMEs with 1 to 5 M€ of EBITDA, supporting the acquisition strategy."],
+  s_research:["Market research · 40+ sectors","40+ sectors and companies: size, CAGR, EBITDA margins, valuation multiples."],
   s_pe:["Private equity","Two private equity internships (Tikehau Capital in Paris, WAD Capital in Brussels), with a full-time offer from WAD. Capital Initiation, a 150+ member student PE association."],
-  s_report:["Investor reporting","Quarterly investor reports on 20 companies of the 4.5 bn€ decarbonisation fund."],
-  s_fund:["Fund analysis","IRR, TVPI, NAV on funds from 100 M€ to 1 bn€; capital-call and distribution models across 14 funds, with waterfall."],
+  s_report:["Investor reporting · 20 companies","Quarterly investor reports on 20 companies of the 4.5 bn€ decarbonisation fund."],
+  s_fund:["Fund analysis · 14 funds","IRR, TVPI, NAV on funds from 100 M€ to 1 bn€; capital-call and distribution models across 14 funds, with waterfall."],
   s_quant:["Quantitative mindset","Applied mathematics and computer science degree (probability, statistics), then a 4.00/4.00 GPA at emlyon."],
   s_psy:["Psychology and behaviour","Psychology degree (neuroscience) and a behavioural economics certificate (University of Prague)."],
-  s_comp:["Compliance and risk","KYC/AML at Lemonway: risk assessments for 216 corporate clients across 29 countries (LCB-FT and ACPR frameworks), KYB/KYC procedures, trained 3 colleagues and supported 25 analysts, +10% accuracy on an identity verification software."],
+  s_comp:["Compliance · KYC/AML","KYC/AML at Lemonway: risk assessments for 216 corporate clients across 29 countries (LCB-FT and ACPR frameworks), KYB/KYC procedures, trained 3 colleagues and supported 25 analysts, +10% accuracy on an identity verification software."],
   s_hosp:["Service under pressure","3+ years in restaurants and a 5-star palace hotel in Saint-Tropez: team coordination, high-volume service (400 covers in season)."]
  },
  life:["Sport","Stage","Commitments"]
@@ -349,7 +355,7 @@ function info(n){
  if(n.id==="core")return{name:"Julien Fabre",sub:D.ui.tagline};
  if(n.id==="contact")return{name:T.contactT};
  if(n.xp)return{name:T.xpName,xp:D.xp};
- if(n.cat==="lang"){if(n.hub)return{name:T.langH,hub:true,langs:D.langs};const g=D.langs[n.li];return{name:g.n,g};}
+ if(n.cat==="lang"){if(n.hub)return{name:T.langH,hub:true,langs:D.langs};const g=D.langs[n.li];return{name:g.n+" · "+g.l,g};}
  if(n.cat==="exp"){const w=D.works[n.w];return{name:w.name,w};}
  if(n.cat==="edu"){const e=D.edu[n.e];return{name:e.name,e};}
  if(n.cat==="life"){const o=D.other[n.o];return{name:T.life[n.o],o};}
@@ -466,7 +472,7 @@ addEventListener("resize",resize);
 /* sélection */
 const panel=$("#panel");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-function lnk(n){const i=info(n);return`<button class="ln" type="button" data-go="${n.id}" style="--c:${n.col}"><i></i>${esc(i.name)}</button>`;}
+function lnk(n){const i=info(n);if(n.lab)return`<span class="ln st" style="--c:${n.col}"><i></i>${esc(i.name)}</span>`;return`<button class="ln" type="button" data-go="${n.id}" style="--c:${n.col}"><i></i>${esc(i.name)}</button>`;}
 function renderPanel(){
  if(!sel){panel.classList.remove("open");panel.innerHTML="";document.body.classList.remove("sel");return;}
  const n=sel,i=info(n),T=TXT[lang],D=DATA[lang];let h="";
@@ -486,7 +492,7 @@ function renderPanel(){
  }else if(n.cat==="skill"){
   h+=`<p>${esc(i.desc)}</p>`;
  }else if(n.id==="core"){
-  h+=`<p>${esc(T.coreP)}</p><div class="figs">${D.figures.map(f=>`<div class="fig"><b>${esc(f.n)}</b><span>${esc(f.c)}</span></div>`).join("")}</div>`;
+  h+=T.core.h.map((t,k)=>`<h3>${esc(t)}</h3><p${k===1?' style="color:var(--gold)"':""}>${esc(T.core.p[k])}</p>`).join("");
  }else if(n.id==="contact"){
   h+=`<p>${esc(T.contactP)}</p><p class="mail"><a class="lk" href="mailto:${EMAIL}">${EMAIL}</a></p><p><a class="lk" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></p><p><button class="btn" type="button" id="cp">${T.copy}</button></p>`;
  }
@@ -508,7 +514,7 @@ function updReadout(){
 }
 
 /* visite guidée */
-const TOUR=["core","presage","s_raise","s_ai","walead","wad","s_pe","tikehau","emlyon","lang","xp","contact"];
+const TOUR=["core","presage","walead","wad","tikehau","xp","emlyon","math","psy","lang","contact"];
 function stopTour(){tourOn=false;const b=$("#tour");b.setAttribute("aria-pressed","false");b.textContent=TXT[lang].tour;}
 function startTour(){tourOn=true;tourI=0;tourT=0;const b=$("#tour");b.setAttribute("aria-pressed","true");b.textContent=TXT[lang].stop;select(byId[TOUR[0]]);}
 $("#tour").onclick=()=>tourOn?stopTour():startTour();
@@ -525,7 +531,7 @@ function ui(){
   b.innerHTML=`<i></i>${T.cats[k]}`;b.onclick=()=>{vis[k]=!vis[k];b.setAttribute("aria-pressed",vis[k]);if(sel&&!isVis(sel))select(null);};lg.append(b);
  });
  const ix=$("#idx");ix.innerHTML="";
- NODES.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=info(n).name;b.onclick=()=>{stopTour();select(n);};ix.append(b);});
+ NODES.filter(n=>!n.lab).forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=info(n).name;b.onclick=()=>{stopTour();select(n);};ix.append(b);});
  updReadout();
 }
 const isVis=n=>n.cat==="core"||n.cat==="contact"||vis[n.cat];
@@ -565,7 +571,7 @@ addEventListener("keydown",e=>{
 let SP=[];
 function pick(x,y,hov){
  let best=null,bd=1e9;
- for(const s of SP){if(!isVis(s.n))continue;const d=Math.hypot(s.x-x,s.y-y),rr=Math.max(14,s.rad+8);if(d<rr&&s.dep<bd){bd=s.dep;best=s.n;}}
+ for(const s of SP){if(!isVis(s.n)||s.n.lab)continue;const d=Math.hypot(s.x-x,s.y-y),rr=Math.max(14,s.rad+8);if(d<rr&&s.dep<bd){bd=s.dep;best=s.n;}}
  if(hov){hover=best;cv.classList.toggle("hot",!!best);}
  return best;
 }
@@ -627,7 +633,7 @@ function frame(now){
  EDGES.forEach(e=>{
   const A=e.a.s,B=e.b.s;if(A.dep<50||B.dep<50)return;
   const vis2=isVis(e.a)&&isVis(e.b);
-  let al=vis2?.2:.03;const hot=focus&&(e.a===focus||e.b===focus);
+  let al=vis2?((e.a.lab||e.b.lab)?.13:.2):.03;const hot=focus&&(e.a===focus||e.b===focus);
   if(focus&&!hot)al*=.45;if(hot)al=.8;al*=.3+.7*intro;
   const g=ctx.createLinearGradient(A.x,A.y,B.x,B.y),c1=rgb(e.a.col),c2=rgb(e.b.col);
   g.addColorStop(0,`rgba(${c1[0]},${c1[1]},${c1[2]},${al})`);g.addColorStop(1,`rgba(${c2[0]},${c2[1]},${c2[2]},${al})`);
@@ -650,10 +656,10 @@ function frame(now){
   const n=s.n,v=isVis(n);if(s.dep<50)continue;
   const appear=Math.max(0,Math.min(1,(intro-.15-(n.deg%7)*.04)*2.2));
   let al=(v?1:.12)*appear;if(focus&&!nearSel(n)&&v)al*=.4;
-  const gl=s.rad*(n.cat==="skill"?5:6.5)*(1+.06*Math.sin(T*2+n.ph));
+  const gl=s.rad*(n.lab?3:6.5)*(1+(n.lab?0:.06)*Math.sin(T*2+n.ph));
   ctx.globalAlpha=al;ctx.drawImage(sprite(n.col),s.x-gl,s.y-gl,gl*2,gl*2);
   ctx.globalAlpha=al;
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1.6,s.rad*.34),0,6.283);ctx.fill();
+  ctx.fillStyle=n.lab?"#aab6e6":"#fff";ctx.beginPath();ctx.arc(s.x,s.y,n.lab?Math.max(1.3,s.rad*.3):Math.max(1.6,s.rad*.34),0,6.283);ctx.fill();
   if(n.cat==="exp"||n.cat==="core"||n.cat==="edu"){
    ctx.strokeStyle=n.col;ctx.globalAlpha=al*.75;ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,s.rad*.78,0,6.283);ctx.stroke();
   }
@@ -667,12 +673,12 @@ function frame(now){
  for(const s of order){
   const n=s.n;if(!isVis(n)||s.dep<50)continue;
   const big=n.cat==="exp"||n.cat==="core"||n.cat==="contact"||n.hub;
-  const show=big||n===focus||(focus&&nearSel(n))||(n.cat==="skill"&&s.f>1.25)||(n.cat!=="skill"&&s.f>.8);
+  const show=big||n===focus||(focus&&nearSel(n))||n.lab||s.f>.8;
   if(!show)continue;
-  const a=Math.max(0,Math.min(1,(intro-.5)*2))*(focus&&!nearSel(n)?.35:1)*(big||n===focus?1:.75);
+  const a=Math.max(0,Math.min(1,(intro-.5)*2))*(focus&&!nearSel(n)?.3:1)*(big||n===focus?1:(n.lab&&focus&&nearSel(n)?1:.8))*(n.lab?Math.max(.25,Math.min(1,(1700-s.dep)/900)):1);
   if(a<=.02)continue;
   const nm=info(n).name;
-  ctx.globalAlpha=a;ctx.fillStyle=n===focus?"#fff":(big?"#e8ecff":"#aeb8e6");
+  ctx.globalAlpha=a;ctx.fillStyle=n===focus||(n.lab&&focus&&nearSel(n))?"#fff":(big?"#e8ecff":(n.lab?"#97a3d4":"#aeb8e6"));
   ctx.fillText(nm,s.x+s.rad*.6+9,s.y-s.rad*.1);
  }
  ctx.globalAlpha=1;
