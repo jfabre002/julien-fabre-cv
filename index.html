@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 #char{position:absolute;left:0;bottom:7%;height:30%;width:0;z-index:3;will-change:transform;pointer-events:none}
 #flip{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1/2;transform:translateX(-50%) scaleX(var(--dir,1))}
 #flip svg{width:100%;height:100%;overflow:visible;display:block}
-.shadow{position:absolute;left:0;bottom:-3%;width:46%;height:5%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);}
+#shade{position:absolute;left:0;bottom:calc(7% - 5px);z-index:2;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);will-change:transform,opacity}
 .legA,.legB,.armA,.armB{transform-box:fill-box;transform-origin:50% 0}
 .walking .legA{animation:swing .46s ease-in-out infinite alternate}
 .walking .legB{animation:swing .46s ease-in-out infinite alternate-reverse}
@@ -109,12 +109,25 @@ dl.kv .name{display:block;font-weight:600}
 .mail{display:inline-block;margin:.2rem 0 .6rem;font-family:var(--f-display);font-weight:600;font-size:clamp(1.3rem,3.4vw,1.9rem);overflow-wrap:anywhere}
 .sheet a{color:inherit}
 .made2{margin:18px 0 0;font-family:var(--f-mono);font-size:.72rem;color:var(--mute)}
+#bg{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%;opacity:.55;pointer-events:none}
+.plinth{position:absolute;bottom:7%;z-index:2;background:linear-gradient(90deg,#aaa59b,#e9e5dc 45%,#948f85);border-top:3px solid #f6f2e9;box-shadow:0 10px 16px rgba(0,0,0,.55)}
+.obj{position:absolute;z-index:2;margin:0 0 0 0;transform:translate(-50%,50%);pointer-events:none;filter:drop-shadow(0 0 12px rgba(255,238,205,.55))}
+.obj>svg{display:block;width:100%;height:100%;animation:floaty 1.8s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-9px) rotate(4deg)}}
+.dot{position:absolute;z-index:4;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:burst .75s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;color:#fff;mix-blend-mode:difference;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:7;max-width:92vw;padding:9px 14px;border:0;background:#f3efe6;color:var(--ink);font-family:var(--f-mono);font-size:.78rem;text-align:center}
+.toast[hidden]{display:none}
+.arrow.j{right:12px;bottom:62px}
 </style>
 
 <div id="stage">
+  <div id="bg"></div>
   <div id="world">
     <div class="floor"></div>
-    <div id="char"><div class="shadow"></div><div id="flip">
+    <div id="shade"></div>
+    <div id="char"><div id="flip">
       <svg viewBox="0 0 60 120" aria-hidden="true">
         <g class="body">
           <g class="armB"><rect x="25" y="30" width="7" height="34" rx="3.5" fill="#cfc8b8"/></g>
@@ -141,6 +154,9 @@ dl.kv .name{display:block;font-weight:600}
 </header>
 <button type="button" class="arrow l" id="bl" aria-label="Marcher vers la gauche / Walk left">&#9664;</button>
 <button type="button" class="arrow r" id="br" aria-label="Marcher vers la droite / Walk right">&#9654;</button>
+<button type="button" class="arrow j" id="bj" aria-label="Sauter / Jump">&#8593;</button>
+<div class="hud" id="hud"></div>
+<button type="button" class="toast" id="toast" hidden></button>
 <nav class="nav" id="nav" aria-label="Salles"></nav>
 <button type="button" class="prompt" id="prompt" hidden></button>
 <div class="panel" id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div>
@@ -318,8 +334,8 @@ const PCFG={
 };
 const YEAR={presage:"2026",walead:"2025",wad:"2025",tikehau:"2024"};
 const UI2={
- fr:{walkHint:"Marche avec ← → ou touche un tableau.",open:"Ouvrir",prompt:"Cliquer ou Entrée pour ouvrir",promptTouch:"Toucher pour ouvrir",close:"Fermer",prev:"← Précédent",next:"Suivant →",nav:"Salles",eduYears:"2018–2026",guide:"Audioguide",contact:"Contact",hors:"Hors cadre",edu:"Formation"},
- en:{walkHint:"Walk with ← → or tap a painting.",open:"Open",prompt:"Click or press Enter to open",promptTouch:"Tap to open",close:"Close",prev:"← Previous",next:"Next →",nav:"Rooms",eduYears:"2018–2026",guide:"Audio guide",contact:"Contact",hors:"Beyond work",edu:"Education"}
+ fr:{walkHint:"Marche avec ← →, saute avec Espace, ou touche un tableau.",walkTouch:"Marche avec ◀ ▶, saute avec ↑, ou touche un tableau.",jump:"Sauter",jumpHint:"Saute avec Espace ou ↑ (bouton ↑ sur mobile).",hidden:"Objets cachés",allFound:"Atelier complet. Écrivons-nous (clique ici).",found:{tennis:"Tennis, 12 ans, classé 15/1.",dance:"Danse contemporaine, 3e équipe aux championnats de France.",gr20:"GR20, 160 km en 4 jours.",clarinet:"Clarinette, 10 ans."},open:"Ouvrir",prompt:"Cliquer ou Entrée pour ouvrir",promptTouch:"Toucher pour ouvrir",close:"Fermer",prev:"← Précédent",next:"Suivant →",nav:"Salles",eduYears:"2018–2026",guide:"Audioguide",contact:"Contact",hors:"Hors cadre",edu:"Formation"},
+ en:{walkHint:"Walk with ← →, jump with Space, or tap a painting.",walkTouch:"Walk with ◀ ▶, jump with ↑, or tap a painting.",jump:"Jump",jumpHint:"Jump with Space or ↑ (↑ button on mobile).",hidden:"Hidden objects",allFound:"Studio complete. Let's talk (click here).",found:{tennis:"Tennis, 12 years, ranked 15/1.",dance:"Contemporary dance, 3rd team at the French championships.",gr20:"GR20, 160 km in 4 days.",clarinet:"Clarinet, 10 years."},open:"Open",prompt:"Click or press Enter to open",promptTouch:"Tap to open",close:"Close",prev:"← Previous",next:"Next →",nav:"Rooms",eduYears:"2018–2026",guide:"Audio guide",contact:"Contact",hors:"Beyond work",edu:"Education"}
 };
 
 /* ============ PEINTURE (graine fixe : les tableaux ne changent pas d'un chargement à l'autre) ============ */
@@ -366,13 +382,23 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse=matchMedia("(pointer: coarse)").matches;
 const world=$("#world"),charEl=$("#char"),flip=$("#flip"),panel=$("#panel"),promptEl=$("#prompt"),navEl=$("#nav");
+const bg=$("#bg"),shade=$("#shade"),hud=$("#hud"),toast=$("#toast");
+const OBJS=[
+ {id:"tennis",k:1,svg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#d6e04a"/><path d="M8 12c10 4 10 20 0 24M40 12c-10 4-10 20 0 24" fill="none" stroke="#fff" stroke-width="2.5"/></svg>'},
+ {id:"dance",k:2,svg:'<svg viewBox="0 0 48 48"><path d="M6 36C14 8 30 40 42 12" fill="none" stroke="#e05a8a" stroke-width="5" stroke-linecap="round"/><path d="M6 42C16 22 30 46 42 22" fill="none" stroke="#f2b88a" stroke-width="3" stroke-linecap="round"/></svg>'},
+ {id:"gr20",k:3,svg:'<svg viewBox="0 0 48 48"><path d="M2 42L18 14l8 14 6-9 14 23z" fill="#4d6fa5"/><path d="M18 14l-4 7 4-2 3 3z" fill="#f3efe6"/><path d="M34 19V6" stroke="#f3efe6" stroke-width="2"/><path d="M34 6l9 3-9 3z" fill="#d9482b"/></svg>'},
+ {id:"clarinet",k:4,svg:'<svg viewBox="0 0 48 48"><g transform="rotate(-40 24 24)"><rect x="19" y="2" width="10" height="44" rx="5" fill="#1b1a20"/><rect x="17" y="38" width="14" height="8" rx="3" fill="#2d2f3b"/><circle cx="24" cy="12" r="2" fill="#c9c3b5"/><circle cx="24" cy="20" r="2" fill="#c9c3b5"/><circle cx="24" cy="28" r="2" fill="#c9c3b5"/></g></svg>'}
+];
+const PH0=[.07,.085,.065,.08,.072,.088,.068,.082,.075,.07];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let lang=(navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en";
 let W=innerWidth,H=innerHeight,S=420,worldW=2000,minX=0,maxX=1000;
 let x=0,target=null,pendingOpen=null,facing=1,camX=0,openIdx=-1,nearIdx=-1,sampleFn=null,introEl=null;
 const keys={l:false,r:false};
 {const st=$("#stage");st.addEventListener("scroll",()=>{st.scrollLeft=0;st.scrollTop=0;});document.addEventListener("scroll",()=>{scrollTo(0,0);},true);}
-let items=[],slots=[];
+let items=[],slots=[],plinths=[],objs=[];
+let jy=0,vy=0,jumpHinted=false,cw=0,JV=0,G=0,toastT=0;
+const found=new Set();
 
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 
@@ -387,12 +413,12 @@ function buildItems(){
 }
 
 function buildWorld(){
-  slots.forEach(s=>s.slot.remove());slots=[];
+  slots.forEach(s=>s.slot.remove());slots=[];plinths.forEach(p=>p.el.remove());plinths=[];objs.forEach(o=>{if(o.el)o.el.remove();});objs=[];
   if(introEl)introEl.remove();
   const d=DATA[lang],u=d.ui,u2=UI2[lang];
   buildItems();
   introEl=el("div","intro");
-  introEl.append(el("p","eyebrow",u.eyebrow),el("h1",null,"Julien Fabre"),el("p","tag",u.tagline),el("p","walk",u2.walkHint),el("p","made",u.footer));
+  introEl.append(el("p","eyebrow",u.eyebrow),el("h1",null,"Julien Fabre"),el("p","tag",u.tagline),el("p","walk",coarse?u2.walkTouch:u2.walkHint),el("p","made",u.footer));
   world.append(introEl);
   items.forEach((it,i)=>{
     const slot=el("div","slot"),spot=el("div","spot"),frame=el("button","frame"),cv=document.createElement("canvas"),pl=el("div","plaque");
@@ -408,6 +434,13 @@ function buildWorld(){
   });
   navEl.replaceChildren();navEl.setAttribute("aria-label",u2.nav);
   items.forEach((it,i)=>{const b=el("button");b.type="button";b.title=it.title;b.setAttribute("aria-label",it.title);b.addEventListener("click",()=>{target=slots[i].fx;pendingOpen=null;});navEl.append(b);});
+  for(let k=0;k<=items.length;k++){const pe=el("div","plinth");world.append(pe);plinths.push({el:pe,x:0,h:0,w:0});}
+  OBJS.forEach(def=>{
+    if(found.has(def.id)||def.k>items.length)return;
+    const oe=el("div","obj");oe.innerHTML=def.svg;world.append(oe);
+    objs.push({id:def.id,k:def.k,el:oe,x:0,y:0,r:0,got:false});
+  });
+  updHud();
   layout();
 }
 
@@ -424,9 +457,50 @@ function layout(){
   const lastFx=slots.length?slots[slots.length-1].fx:introW;
   worldW=lastFx+W*.62+40;world.style.width=worldW+"px";
   minX=W*.12;maxX=worldW-W*.15;
+  cw=H*.04;JV=H*1.06;G=H*3.32;
+  plinths.forEach((p,k)=>{p.x=introW+k*S;p.h=H*PH0[k%PH0.length];p.w=H*.1;p.el.style.left=(p.x-p.w/2)+"px";p.el.style.width=p.w+"px";p.el.style.height=p.h+"px";});
+  objs.forEach(o=>{o.x=introW+o.k*S;o.y=H*.46;o.r=H*.04;o.el.style.left=o.x+"px";o.el.style.bottom=`calc(7% + ${o.y}px)`;o.el.style.width=o.el.style.height=(H*.09)+"px";});
+  shade.style.width=(H*.1)+"px";shade.style.height="10px";
   introEl.style.left=(W*.06)+"px";
   if(!x)x=W*.38;
   x=clamp(x,minX,maxX);
+}
+
+/* ============ SAUT, SOCLES, OBJETS ============ */
+function surfaceAt(xx){let s=0;for(const p of plinths){if(Math.abs(xx-p.x)<p.w/2+cw*.4&&jy>=p.h-4)s=Math.max(s,p.h);}return s;}
+function grounded(){return vy<=0&&jy<=surfaceAt(x)+.5;}
+function jump(){if(openIdx<0&&grounded())vy=JV;}
+function showToast(msg,cta){
+  toast.textContent=msg;toast.hidden=false;toast.dataset.cta=cta?"1":"";toast.style.pointerEvents=cta?"auto":"none";
+  clearTimeout(toastT);toastT=setTimeout(()=>{toast.hidden=true;},cta?9000:3500);
+}
+function updHud(){hud.textContent=`${UI2[lang].hidden} ${found.size}/${OBJS.length}`;}
+function collect(o){
+  o.got=true;found.add(o.id);o.el.remove();updHud();
+  const cols=["#d9482b","#f2b88a","#6f8fb8","#c08a2e","#e8a0a0","#f3efe6"];
+  for(let i=0;i<14;i++){
+    const d=el("span","dot");d.style.left=o.x+"px";d.style.bottom=`calc(7% + ${o.y}px)`;d.style.background=cols[i%cols.length];
+    d.style.setProperty("--dx",(Math.random()*160-80)+"px");d.style.setProperty("--dy",(Math.random()*-130+30)+"px");
+    world.append(d);setTimeout(()=>d.remove(),800);
+  }
+  const u2=UI2[lang];
+  if(found.size===OBJS.length)showToast(u2.allFound,true);else showToast(`${u2.found[o.id]} (${found.size}/${OBJS.length})`);
+}
+toast.addEventListener("click",()=>{
+  if(!toast.dataset.cta)return;
+  const i=items.findIndex(it=>it.kind==="contact");
+  if(i>=0){target=slots[i].fx;pendingOpen=i;}
+  toast.hidden=true;
+});
+function makeBg(){
+  const cv=document.createElement("canvas");cv.width=1400;cv.height=440;
+  const c=cv.getContext("2d"),rnd=mulberry32(4242),r=(a,b)=>a+rnd()*(b-a),pk=a=>a[(rnd()*a.length)|0];
+  c.lineCap="round";c.fillStyle="#101016";c.fillRect(0,0,1400,440);
+  for(let i=0;i<22;i++){const x=r(0,1400),y=r(0,440),a=pk([-1.35,-1.15,1.25,.2,-.25,.95]),l=r(260,640),w=r(60,150);
+    for(const o of [-1400,0,1400])brushC(c,r,pk,x+o,y,a,l,w,["#1a1a22","#262833","#3b3e4d"],.35,26);}
+  for(let i=0;i<30;i++){const x=r(0,1400),y=r(0,440),a=r(-.4,1.2),l=r(40,90),w=r(16,32);
+    for(const o of [-1400,0,1400])brushC(c,r,pk,x+o,y,a,l,w,PAL.presage.colors,.1,9);}
+  bg.style.backgroundImage=`url(${cv.toDataURL("image/jpeg",.7)})`;
 }
 
 /* ============ FICHES ============ */
@@ -517,11 +591,13 @@ addEventListener("keydown",e=>{
     else if(e.key==="ArrowLeft"&&!e.target.closest?.("form"))stepItem(-1);
     return;
   }
-  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="q"){keys.l=true;e.preventDefault();}
+  if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="z"){e.preventDefault();if(!e.repeat)jump();}
+  else if(e.key==="ArrowLeft"||e.key==="a"||e.key==="q"){keys.l=true;e.preventDefault();}
   else if(e.key==="ArrowRight"||e.key==="d"){keys.r=true;e.preventDefault();}
   else if(e.key==="Enter"&&tag!=="BUTTON"&&nearIdx>=0){openItem(nearIdx);}
 });
 addEventListener("keyup",e=>{
+  if(e.key===" "&&openIdx<0&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||""))e.preventDefault();
   if(e.key==="ArrowLeft"||e.key==="a"||e.key==="q")keys.l=false;
   if(e.key==="ArrowRight"||e.key==="d")keys.r=false;
 });
@@ -532,6 +608,7 @@ function hold(btn,k){
   btn.addEventListener("pointerdown",on);btn.addEventListener("pointerup",off);btn.addEventListener("pointercancel",off);btn.addEventListener("lostpointercapture",off);
 }
 hold($("#bl"),"l");hold($("#br"),"r");
+$("#bj").addEventListener("pointerdown",e=>{e.preventDefault();jump();});
 $("#stage").addEventListener("click",e=>{
   if(openIdx>=0||e.target.closest("button,a,input"))return;
   target=clamp(camX+e.clientX,minX,maxX);pendingOpen=null;
@@ -553,22 +630,39 @@ function loop(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
   const sp=Math.max(300,W*.3);let mv=0;
   if(openIdx<0){
+    for(const p of plinths){if(Math.abs(x-p.x)<p.w/2+cw-1&&jy<p.h-4){x=x<p.x?p.x-p.w/2-cw:p.x+p.w/2+cw;}}
     const kd=(keys.r?1:0)-(keys.l?1:0);
-    if(kd){x+=kd*sp*dt;target=null;pendingOpen=null;mv=kd;}
-    else if(target!=null){
-      const dd=target-x;
-      if(Math.abs(dd)<=sp*dt){x=target;target=null;if(pendingOpen!=null){const i=pendingOpen;pendingOpen=null;openItem(i);}}
-      else{mv=Math.sign(dd);x+=mv*sp*dt;}
+    let dir=0;
+    if(kd){dir=kd;target=null;pendingOpen=null;}
+    else if(target!=null){dir=Math.sign(target-x);}
+    if(dir){
+      let nx=x+dir*sp*dt;
+      if(target!=null&&(target-x)*(target-nx)<=0)nx=target;
+      let blocked=false;
+      for(const p of plinths){if(Math.abs(nx-p.x)<p.w/2+cw&&jy<p.h-4){blocked=true;break;}}
+      if(blocked){
+        if(target!=null)jump();
+        else if(!jumpHinted){jumpHinted=true;showToast(UI2[lang].jumpHint);}
+      }else{x=nx;mv=dir;}
+      facing=dir;
     }
     x=clamp(x,minX,maxX);
+    if(target!=null&&Math.abs(target-x)<1){target=null;if(pendingOpen!=null){const i=pendingOpen;pendingOpen=null;openItem(i);}}
+    const sf=surfaceAt(x);
+    if(jy>sf+.5||vy>0){vy-=G*dt;jy+=vy*dt;if(jy<=sf&&vy<=0){jy=sf;vy=0;}}
+    else{jy=sf;vy=0;}
+    for(const o of objs){if(o.got)continue;if(Math.abs(x-o.x)<cw+o.r&&jy+H*.3>=o.y-o.r&&jy<=o.y+o.r)collect(o);}
   }
-  if(mv)facing=mv;
   const want=clamp(x-W*.38,0,Math.max(0,worldW-W));
   camX+=(want-camX)*(reduce?1:Math.min(1,dt*6));
   world.style.transform=`translate3d(${-camX}px,0,0)`;
-  charEl.style.transform=`translate3d(${x}px,0,0)`;
+  charEl.style.transform=`translate3d(${x}px,${(-jy).toFixed(1)}px,0)`;
+  bg.style.backgroundPositionX=(-camX*.35).toFixed(1)+"px";
+  const lift=Math.min(1,jy/(H*.3));
+  shade.style.transform=`translate3d(${x}px,0,0) translateX(-50%) scale(${(1-.35*lift).toFixed(2)})`;
+  shade.style.opacity=(1-.5*lift).toFixed(2);
   flip.style.setProperty("--dir",facing);
-  charEl.classList.toggle("walking",mv!==0&&!reduce);
+  charEl.classList.toggle("walking",mv!==0&&jy<=1&&!reduce);
   let best=-1,bd=1e9;
   for(let i=0;i<slots.length;i++){
     const s=slots[i],d=Math.abs(x-s.fx);
@@ -593,6 +687,7 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 
+makeBg();
 buildWorld();
 camX=clamp(x-W*.38,0,Math.max(0,worldW-W));
 requestAnimationFrame(loop);
