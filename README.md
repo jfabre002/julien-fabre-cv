@@ -1,20 +1,26 @@
 # Julien Fabre, interactive CV
 
-A gallery you walk through: each artwork is a step of my career. Walk with the arrow keys (or tap), click a painting to open the experience behind it.
+Two ways to explore my background, both bilingual (EN / FR) and built with Claude:
 
-- Single static file (`index.html`), no build step, no dependencies
-- Paintings are generated in the browser with canvas (seeded, so they never change between visits)
-- Bilingual (FR / EN)
-- Built with Claude
+- **Constellation (3D)**: my career as a network of experiences, skills and degrees you can orbit and click. https://julien-fabre-cv.vercel.app/constellation/
+- **Gallery**: a walk-through where each painting is a step of my career. https://julien-fabre-cv.vercel.app/
+
+A PDF version of my CV is available from both pages (`Julien-Fabre-CV.pdf`).
+
+## Details
+
+- Static single-file pages, no build step, no dependencies
+- Constellation: canvas 3D with a force-directed layout, guided tour, filters by category
+- Gallery: paintings generated in the browser with canvas (seeded, so they never change between visits)
 
 ## Run it locally
 
-Open `index.html` in a browser.
+Open `index.html` (gallery) or `constellation/index.html` in a browser.
 
 ## Edit the content
 
-All text lives in one `DATA` block at the top of the script in `index.html`: experiences, figures, education, interests. Add an entry there and a new painting appears in the gallery.
+All text lives in one `DATA` block at the top of the script in each `index.html`.
 
-## Live site
+## Contact
 
-See the link in my LinkedIn profile: https://www.linkedin.com/in/julien-fabre-emlyon/
+https://www.linkedin.com/in/julien-fabre-emlyon/
